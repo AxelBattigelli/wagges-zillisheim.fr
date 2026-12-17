@@ -1,6 +1,4 @@
 ---
-import { access } from 'node:fs/promises';
-import path from 'node:path';
 import Base from '../layouts/Base.astro';
 import { carnaval } from '../data/carnaval';
 
@@ -20,30 +18,6 @@ function formatDate(iso: string) {
 }
 
 const dateLabel = formatDate(carnaval.date);
-
-function publicHref(relative: string) {
-  return `/${relative.split('/').map(encodeURIComponent).join('/')}`;
-}
-
-const planStem = carnaval.plan.replace(/\.(webp|png|jpe?g)$/i, '');
-const planCandidates = [
-  carnaval.plan,
-  `${planStem}.png`,
-  `${planStem}.webp`,
-  `${planStem}.jpg`,
-  `${planStem}.jpeg`,
-];
-
-let planHref = '';
-for (const candidate of planCandidates) {
-  try {
-    await access(path.join(process.cwd(), 'public', candidate));
-    planHref = publicHref(candidate);
-    break;
-  } catch {
-    // fichier absent
-  }
-}
 ---
 
 <Base title="Carnaval de Zillisheim" description="Date, départ, arrivée, ordre des groupes et plan du carnaval de Zillisheim.">
@@ -59,6 +33,10 @@ for (const candidate of planCandidates) {
       </p>
     )
   }
+  <section>
+    <h2>Parcours</h2>
+    <div id="parcours-map" class="parcours-map"></div>
+  </section>
   {
     carnaval.groups.length > 0 && (
       <section>
@@ -71,14 +49,51 @@ for (const candidate of planCandidates) {
       </section>
     )
   }
-  {
-    planHref && (
-      <section>
-        <h2>Plan</h2>
-        <a href={planHref}>
-          <img class="plan" src={planHref} alt="Plan du parcours" />
-        </a>
-      </section>
-    )
-  }
 </Base>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  import { carnaval } from '../data/carnaval';
+  import { followStreets } from '../data/follow-streets';
+  import streets from '../data/streets.json';
+
+  const zillisheim: [number, number] = [47.6954, 7.2958];
+  const points = followStreets(carnaval.route, streets as [number, number][][]);
+  const map = L.map('parcours-map', { scrollWheelZoom: false }).setView(zillisheim, 16);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map);
+
+  if (points.length > 0) {
+    const line = L.polyline(points, {
+      color: '#ae2c2a',
+      weight: 5,
+      opacity: 0.55,
+      lineJoin: 'round',
+    }).addTo(map);
+
+    const flag =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M8 4.5h10.2l-2.2 3.8 2.2 3.8H8V4.5z" fill="#fff"/></svg>';
+
+    points.forEach((point, index) => {
+      const isStart = index === 0;
+      const isFinish = index === points.length - 1 && points.length > 1;
+      if (!isStart && !isFinish) return;
+
+      const marker = L.marker(point, {
+        icon: L.divIcon({
+          className: `parcours-end ${isFinish ? 'parcours-end--finish' : 'parcours-end--start'}`,
+          html: flag,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+        }),
+      }).addTo(map);
+      marker.bindTooltip(isFinish ? 'Arrivée' : 'Départ');
+    });
+
+    map.fitBounds(line.getBounds(), { padding: [28, 28], maxZoom: 17 });
+  }
+</script>
