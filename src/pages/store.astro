@@ -1,0 +1,71 @@
+---
+import { access } from 'node:fs/promises';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import { products, productTypes, type ProductType } from '../data/store';
+
+const priceFormat = new Intl.NumberFormat('fr-FR', {
+  style: 'currency',
+  currency: 'EUR',
+});
+
+const soldOut: Record<ProductType, string> = {
+  plaquette: 'Épuisée',
+  pins: 'Épuisé',
+};
+
+async function publishedImage(source: string) {
+  const webp = source.replace(/\.[^.]+$/, '.webp');
+  try {
+    await access(path.join(process.cwd(), 'public', webp));
+    return `/${webp.split('/').map(encodeURIComponent).join('/')}`;
+  } catch {
+    return null;
+  }
+}
+
+const items = await Promise.all(
+  products.map(async (item) => ({
+    ...item,
+    href: await publishedImage(item.image),
+  })),
+);
+---
+
+<Base title="Boutique" description="Plaquettes et pins des Wagges de Zillisheim.">
+  <h1 class="page-title">Boutique</h1>
+  <p class="lede">Plaquettes et pins des éditions du carnaval.</p>
+  <div class="prose">
+    <p>
+      Pour passer commande, contactez <a href="mailto:contact@wagges-zillisheim.fr">contact@wagges-zillisheim.fr</a> en précisant les produits et la quantité souhaitée.
+    </p>
+    <p>Paiement possible en espèces, par chèque ou par virement.</p>
+  </div>
+  <ul class="store-list">
+    {
+      items.map((item) => (
+        <li>
+          {item.href && (
+            <a href={item.href}>
+              <img
+                src={item.href}
+                alt={`${productTypes[item.type]} ${item.year}`}
+                decoding="async"
+              />
+            </a>
+          )}
+          <div class="store-list__body">
+            <p class="store-list__title">
+              {productTypes[item.type]} {item.year}
+            </p>
+            <p class="store-list__meta">
+              {item.stock === 0 ? soldOut[item.type] : `${item.stock} en stock`}
+              {' · '}
+              {priceFormat.format(item.price)}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
