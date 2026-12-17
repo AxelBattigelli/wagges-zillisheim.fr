@@ -29,12 +29,12 @@ export const archives: ArchiveEvent[] = [
   },
   {
     name: 'Carnaval de Pfastatt',
-    date: '2024',
+    date: '2024-03-10',
     media: 'media/archives/2024/pfastatt',
   },
   {
     name: 'Carnaval de Schlierbach',
-    date: '2024',
+    date: '2024-03-16',
     media: 'media/archives/2024/schlierbach',
   },
 ];

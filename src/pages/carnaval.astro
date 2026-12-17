@@ -20,25 +20,42 @@ function formatDate(iso: string) {
 }
 
 const dateLabel = formatDate(carnaval.date);
-const planHref = `/${carnaval.plan.split('/').map(encodeURIComponent).join('/')}`;
 
-let planReady = false;
-try {
-  await access(path.join(process.cwd(), 'public', carnaval.plan));
-  planReady = true;
-} catch {
-  planReady = false;
+function publicHref(relative: string) {
+  return `/${relative.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+const planStem = carnaval.plan.replace(/\.(webp|png|jpe?g)$/i, '');
+const planCandidates = [
+  carnaval.plan,
+  `${planStem}.png`,
+  `${planStem}.webp`,
+  `${planStem}.jpg`,
+  `${planStem}.jpeg`,
+];
+
+let planHref = '';
+for (const candidate of planCandidates) {
+  try {
+    await access(path.join(process.cwd(), 'public', candidate));
+    planHref = publicHref(candidate);
+    break;
+  } catch {
+    // fichier absent
+  }
 }
 ---
 
-<Base title="Carnaval de Zillisheim" description="Date, départ, ordre des groupes et plan du carnaval de Zillisheim.">
+<Base title="Carnaval de Zillisheim" description="Date, départ, arrivée, ordre des groupes et plan du carnaval de Zillisheim.">
   <h1 class="page-title">Carnaval de Zillisheim</h1>
   {
-    (dateLabel || carnaval.departure) && (
+    (dateLabel || carnaval.departure || carnaval.arrival) && (
       <p class="lede">
         {dateLabel && <time datetime={carnaval.date}>{dateLabel}</time>}
-        {dateLabel && carnaval.departure && ' · '}
-        {carnaval.departure && `Départ à ${carnaval.departure}`}
+        {dateLabel && (carnaval.departure || carnaval.arrival) && ' · '}
+        {carnaval.departure && <time datetime={carnaval.departure}>Départ à {carnaval.departure}</time>}
+        {carnaval.departure && carnaval.arrival && ' · '}
+        {carnaval.arrival && <time datetime={carnaval.arrival}>Arrivée à {carnaval.arrival}</time>}
       </p>
     )
   }
@@ -55,7 +72,7 @@ try {
     )
   }
   {
-    planReady && (
+    planHref && (
       <section>
         <h2>Plan</h2>
         <a href={planHref}>

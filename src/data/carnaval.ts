@@ -7,19 +7,22 @@ export type Carnaval = {
   date: string;
   /** Heure de départ, 24 h (HH:MM). */
   departure: string;
+  /** Heure d'arrivée, 24 h (HH:MM). Après minuit si elle est inférieure au départ. */
+  arrival?: string;
   /** Ordre de passage, du premier au dernier. */
   groups: CarnavalGroup[];
   /**
-   * Plan du parcours, une image.
-   * Original dans media/carnaval/ (plan.png, plan.jpg ou plan.jpeg).
-   * Fichier publié : public/media/carnaval/plan.webp
+   * Plan du parcours.
+   * Original dans media/carnaval/ : plan.png, plan.jpg ou plan.jpeg.
+   * Publication : public/media/carnaval/plan.webp, ou plan.png tel quel.
    */
   plan: string;
 };
 
 export const carnaval: Carnaval = {
-  date: '2027-01-23',
-  departure: '20:00',
+  date: '2027-01-30',
+  departure: '18:31',
+  arrival: '00:01',
   groups: [
     { name: 'Group 1' },
     { name: 'Group 2' },

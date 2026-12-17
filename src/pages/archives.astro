@@ -67,10 +67,10 @@ function formatDate(iso: string) {
               {event.files.map((file) => (
                 <li>
                   {file.video ? (
-                    <video src={file.href} controls preload="metadata" />
+                    <video data-src={file.href} controls preload="none" />
                   ) : (
                     <a href={file.href}>
-                      <img src={file.href} alt={event.name} loading="lazy" />
+                      <img data-src={file.href} alt={event.name} decoding="async" />
                     </a>
                   )}
                 </li>
@@ -81,4 +81,30 @@ function formatDate(iso: string) {
       ))
     }
   </ul>
+  <script>
+    const media = document.querySelectorAll<HTMLImageElement | HTMLVideoElement>('[data-src]');
+    const load = (el: HTMLImageElement | HTMLVideoElement) => {
+      const src = el.dataset.src;
+      if (!src) return;
+      el.src = src;
+      delete el.dataset.src;
+      if (el instanceof HTMLVideoElement) el.load();
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            load(entry.target as HTMLImageElement | HTMLVideoElement);
+            observer.unobserve(entry.target);
+          }
+        },
+        { rootMargin: '240px 0px' },
+      );
+      media.forEach((el) => observer.observe(el));
+    } else {
+      media.forEach(load);
+    }
+  </script>
 </Base>
