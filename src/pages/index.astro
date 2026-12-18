@@ -1,9 +1,146 @@
 ---
+import { access } from 'node:fs/promises';
+import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
+import { events } from '../data/events';
 import { site } from '../data/site';
+import { sponsors } from '../data/sponsors';
+
+const today = new Date();
+const todayIso = [
+  today.getFullYear(),
+  String(today.getMonth() + 1).padStart(2, '0'),
+  String(today.getDate()).padStart(2, '0'),
+].join('-');
+const year = today.getFullYear();
+
+const dateFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+function formatDate(iso: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const [, y, month, day] = match;
+  const label = dateFormat.format(new Date(Number(y), Number(month) - 1, Number(day)));
+  return label.charAt(0).toLocaleUpperCase('fr-FR') + label.slice(1);
+}
+
+function formatTime(value: string) {
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return value;
+  return `${Number(match[1])} h ${match[2]}`;
+}
+
+function eventYear(iso: string) {
+  const match = /^(\d{4})/.exec(iso);
+  return match ? Number(match[1]) : NaN;
+}
+
+const withPhoto = await Promise.all(
+  events.map(async (event) => {
+    if (!event.vedette) return { ...event, photo: null as string | null };
+    const file = join(process.cwd(), 'public/media/vedette', event.vedette);
+    try {
+      await access(file);
+      return { ...event, photo: `/media/vedette/${encodeURIComponent(event.vedette)}` };
+    } catch {
+      return { ...event, photo: null as string | null };
+    }
+  }),
+);
+
+const upcoming = withPhoto
+  .filter((event) => event.date >= todayIso)
+  .sort((a, b) => a.date.localeCompare(b.date));
+
+const past = withPhoto
+  .filter((event) => event.date < todayIso && eventYear(event.date) === year)
+  .sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <Base title={site.name} description="Les Wagges, société de carnaval de Zillisheim.">
   <h1 class="page-title">{site.name}</h1>
   <p class="lede">Société de carnaval de Zillisheim.</p>
+
+  <section class="home-section" aria-labelledby="prochain-rdv">
+    <h2 id="prochain-rdv">Prochains rendez-vous</h2>
+    {
+      upcoming.length > 0 ? (
+        <ul class="rdv-list">
+          {upcoming.map((event) => (
+            <li class="rdv">
+              <div>
+                <p class="rdv__name">{event.name}</p>
+                <p class="rdv__when">
+                  <time datetime={event.date}>{formatDate(event.date)}</time>
+                  {event.departure && <span>Départ à {formatTime(event.departure)}</span>}
+                </p>
+                {event.href && (
+                  <a class="rdv__link" href={event.href}>
+                    Voir le parcours
+                  </a>
+                )}
+              </div>
+              {event.photo && <img class="rdv__photo" src={event.photo} alt="" />}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="home-empty">Aucun rendez-vous à venir.</p>
+      )
+    }
+  </section>
+
+  {
+    past.length > 0 && (
+      <section class="home-section" aria-labelledby="passes">
+        <h2 id="passes">Événements passés de l'année</h2>
+        <ul class="rdv-list">
+          {past.map((event) => (
+            <li class="rdv">
+              <div>
+                <p class="rdv__name">{event.name}</p>
+                <p class="rdv__when">
+                  <time datetime={event.date}>{formatDate(event.date)}</time>
+                  {event.departure && <span>Départ à {formatTime(event.departure)}</span>}
+                </p>
+              </div>
+              {event.photo && <img class="rdv__photo" src={event.photo} alt="" />}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  <p class="home-more">
+    <a class="button" href="/archives/">Voir les archives des années précédentes</a>
+  </p>
+
+  <section class="home-section" aria-labelledby="sponsors">
+    <h2 id="sponsors">Nos partenaires</h2>
+    <p class="lede">Ils nous soutiennent pour la réalisation de cette édition.</p>
+    {
+      sponsors.length > 0 ? (
+        <ul class="sponsors">
+          {sponsors.map((sponsor) => (
+            <li>
+              {sponsor.href ? (
+                <a href={sponsor.href} target="_blank" rel="noopener noreferrer">
+                  <img src={`/media/sponsors/${encodeURIComponent(sponsor.file)}`} alt={sponsor.name} />
+                </a>
+              ) : (
+                <img src={`/media/sponsors/${encodeURIComponent(sponsor.file)}`} alt={sponsor.name} />
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="home-empty">Les logos des partenaires seront affichés ici.</p>
+      )
+    }
+  </section>
 </Base>

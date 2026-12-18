@@ -7,7 +7,7 @@ const root = process.cwd();
 const sourceDir = path.join(root, 'public-original');
 const outputDir = path.join(root, 'public');
 
-const imageExt = new Set(['.png', '.jpg', '.jpeg', '.svg']);
+const imageExt = new Set(['.png', '.jpg', '.jpeg', '.svg', '.webp']);
 const videoExt = new Set(['.mp4', '.mov', '.m4v']);
 
 async function walk(dir) {
