@@ -81,23 +81,24 @@ function formatDate(iso: string) {
             <ul class="archive-gallery">
               {event.files.map((file) => (
                 <li>
-                  {file.video ? (
-                    <video
-                      data-poster={file.thumb ?? undefined}
-                      data-src={file.href}
-                      controls
-                      preload="none"
-                    />
-                  ) : (
-                    <a href={file.href}>
+                  <button
+                    type="button"
+                    class="archive-gallery__open"
+                    data-src={file.href}
+                    data-kind={file.video ? 'video' : 'image'}
+                    aria-label={file.video ? `Lire la vidéo, ${event.name}` : `Agrandir la photo, ${event.name}`}
+                  >
+                    {file.video ? (
+                      <img src={file.thumb ?? undefined} alt="" decoding="async" />
+                    ) : (
                       <img
                         data-thumb={file.thumb ?? undefined}
                         data-src={file.href}
-                        alt={event.name}
+                        alt=""
                         decoding="async"
                       />
-                    </a>
-                  )}
+                    )}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -106,37 +107,90 @@ function formatDate(iso: string) {
       ))
     }
   </ul>
+  <div class="viewer" hidden>
+    <button type="button" class="viewer__close" aria-label="Fermer"></button>
+    <button type="button" class="viewer__nav viewer__nav--prev" aria-label="Précédent"></button>
+    <div class="viewer__stage">
+      <img alt="" hidden />
+      <video controls playsinline hidden></video>
+    </div>
+    <button type="button" class="viewer__nav viewer__nav--next" aria-label="Suivant"></button>
+  </div>
   <script>
     import '../scripts/upgrade-images';
 
-    const videos = document.querySelectorAll<HTMLVideoElement>('video[data-src]');
-    const loadVideo = (el: HTMLVideoElement) => {
-      const poster = el.dataset.poster;
-      const src = el.dataset.src;
-      if (poster) {
-        el.poster = poster;
-        delete el.dataset.poster;
-      }
-      if (!src) return;
-      el.src = src;
-      delete el.dataset.src;
-      el.load();
-    };
+    const viewer = document.querySelector<HTMLElement>('.viewer');
+    const stage = viewer?.querySelector<HTMLElement>('.viewer__stage');
+    const image = viewer?.querySelector<HTMLImageElement>('img');
+    const video = viewer?.querySelector<HTMLVideoElement>('video');
+    if (!viewer || !stage || !image || !video) throw new Error('Lecteur archives manquant');
 
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            loadVideo(entry.target as HTMLVideoElement);
-            observer.unobserve(entry.target);
-          }
-        },
-        { rootMargin: '240px 0px' },
-      );
-      videos.forEach((el) => observer.observe(el));
-    } else {
-      videos.forEach(loadVideo);
+    let items: HTMLButtonElement[] = [];
+    let index = 0;
+
+    function show(next: number) {
+      if (!items.length) return;
+      index = (next + items.length) % items.length;
+      const button = items[index];
+      const src = button.dataset.src;
+      if (!src) return;
+      video.pause();
+      if (button.dataset.kind === 'video') {
+        image.hidden = true;
+        image.removeAttribute('src');
+        video.hidden = false;
+        if (video.src !== new URL(src, location.href).href) {
+          video.src = src;
+          video.load();
+        }
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.hidden = true;
+        video.removeAttribute('src');
+        video.load();
+        image.hidden = false;
+        image.src = src;
+      }
     }
+
+    function open(button: HTMLButtonElement) {
+      const gallery = button.closest('.archive-gallery');
+      if (!gallery) return;
+      items = [...gallery.querySelectorAll<HTMLButtonElement>('.archive-gallery__open')];
+      index = items.indexOf(button);
+      viewer.hidden = false;
+      document.body.classList.add('viewer-open');
+      show(index);
+    }
+
+    function close() {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      image.removeAttribute('src');
+      viewer.hidden = true;
+      document.body.classList.remove('viewer-open');
+      items = [];
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.archive-gallery__open').forEach((button) => {
+      button.addEventListener('click', () => open(button));
+    });
+
+    viewer.querySelector('.viewer__close')?.addEventListener('click', close);
+    viewer.querySelector('.viewer__nav--prev')?.addEventListener('click', () => show(index - 1));
+    viewer.querySelector('.viewer__nav--next')?.addEventListener('click', () => show(index + 1));
+
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer) close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (viewer.hidden) return;
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowLeft') show(index - 1);
+      if (event.key === 'ArrowRight') show(index + 1);
+    });
   </script>
 </Base>

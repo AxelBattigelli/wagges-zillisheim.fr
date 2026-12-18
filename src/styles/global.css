@@ -228,7 +228,7 @@ main {
   gap: 0.75rem;
 }
 
-.archive-list li {
+.archive-list > li {
   padding: 1rem 1.15rem;
   background: var(--paper-raised);
   border: 1px solid var(--line);
@@ -259,6 +259,125 @@ main {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   background: var(--paper);
+}
+
+.archive-gallery__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+body.viewer-open {
+  overflow: hidden;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3.5rem 0.75rem 1.25rem;
+  background: rgb(28 20 18 / 88%);
+}
+
+.viewer[hidden] {
+  display: none;
+}
+
+.viewer__stage {
+  justify-self: center;
+  width: min(80vw, 100%);
+  height: 90vh;
+}
+
+.viewer__stage img,
+.viewer__stage video {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.viewer__stage img[hidden],
+.viewer__stage video[hidden] {
+  display: none;
+}
+
+.viewer__close,
+.viewer__nav {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 0.85rem;
+  background: var(--brand);
+  color: #fffaf4;
+  font-family: var(--font-display);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.viewer__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.8rem;
+}
+
+.viewer__close::before,
+.viewer__close::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.15rem;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+.viewer__close::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.viewer__close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.viewer__nav {
+  position: relative;
+  z-index: 1;
+  width: 3rem;
+  height: 4.5rem;
+  font-size: 2.4rem;
+}
+
+.viewer__nav--prev::before,
+.viewer__nav--next::before {
+  transform: translateY(-0.08em);
+}
+
+.viewer__nav--prev::before {
+  content: "‹";
+}
+
+.viewer__nav--next::before {
+  content: "›";
+}
+
+.viewer__close:hover,
+.viewer__nav:hover {
+  background: var(--brand-deep);
+  color: var(--gold);
 }
 
 .store-list {
