@@ -170,14 +170,8 @@ a:hover {
   gap: 0.35rem 1.1rem;
 }
 
-.site-header.is-compact .logo {
-  flex-shrink: 1;
-  min-width: 0;
-}
-
 .site-header.is-compact .logo__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: none;
 }
 
 .nav a {
