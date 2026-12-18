@@ -20,8 +20,29 @@ export type Product = {
 export const products: Product[] = [
   {
     type: 'plaquette',
+    year: 2027,
+    image: 'media/store/2027/plaquette.jpg',
+    stock: 50,
+    price: 10,
+  },
+  {
+    type: 'pins',
+    year: 2027,
+    image: 'media/store/2027/pins.jpg',
+    stock: 50,
+    price: 5,
+  },
+  {
+    type: 'plaquette',
+    year: 2026,
+    image: 'media/store/2026/plaquette.jpg',
+    stock: 5,
+    price: 10,
+  },
+  {
+    type: 'plaquette',
     year: 2024,
-    image: 'media/plaquettes/2024/img_6212-239.jpg',
+    image: 'media/store/2024/plaquette.jpg',
     stock: 0,
     price: 10,
   },
