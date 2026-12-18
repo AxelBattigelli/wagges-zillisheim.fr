@@ -1,18 +1,43 @@
-function upgrade(el: HTMLImageElement) {
+function paintThumb(el: HTMLImageElement, thumb: string) {
+  const fit = getComputedStyle(el).objectFit;
+  el.style.backgroundImage = `url("${thumb}")`;
+  el.style.backgroundRepeat = 'no-repeat';
+  el.style.backgroundPosition = 'center';
+  el.style.backgroundSize = fit === 'contain' ? 'contain' : 'cover';
+}
+
+function clearThumb(el: HTMLImageElement) {
+  el.style.backgroundImage = '';
+  el.style.backgroundRepeat = '';
+  el.style.backgroundPosition = '';
+  el.style.backgroundSize = '';
+}
+
+async function upgrade(el: HTMLImageElement) {
   const src = el.dataset.src;
-  const thumb = el.dataset.thumb;
   if (!src) return;
   delete el.dataset.src;
-  if (thumb) {
-    el.src = thumb;
-    delete el.dataset.thumb;
-  }
+
   const full = new Image();
   full.decoding = 'async';
-  full.onload = () => {
-    el.src = src;
-  };
   full.src = src;
+
+  try {
+    await full.decode();
+  } catch {
+    el.src = src;
+    return;
+  }
+
+  const thumb = el.getAttribute('src');
+  if (thumb) paintThumb(el, thumb);
+  el.src = src;
+  try {
+    await el.decode();
+  } catch {
+    /* the background thumb covers the gap until the bitmap is ready */
+  }
+  clearThumb(el);
 }
 
 const images = document.querySelectorAll<HTMLImageElement>('img[data-src]');
