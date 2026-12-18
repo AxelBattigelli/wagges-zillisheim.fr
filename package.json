@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/convert-media.mjs && astro dev",
     "convert": "node scripts/convert-media.mjs",
-    "build": "astro build",
+    "build": "node scripts/convert-media.mjs && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

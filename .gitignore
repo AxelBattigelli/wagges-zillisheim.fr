@@ -4,5 +4,8 @@ dist/
 
 # Archives exclude because it's too big and possibly licensed
 archives/
-# Generated files
-public/media/
+public-original/media/archives/
+public-original/media/plaquettes/
+public-original/media/carnaval/
+# Generated from public-original/
+public/

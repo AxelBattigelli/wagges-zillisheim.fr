@@ -1,4 +1,6 @@
 ---
+import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import '../styles/global.css';
 import { site } from '../data/site';
 
@@ -14,23 +16,26 @@ const socials = site.socials.filter((item) => item.href);
 const year = new Date().getFullYear();
 
 const labelAlts: Record<string, string> = {
-  'zillisheim_logo.png': 'Commune de Zillisheim',
-  'Coeur-alsace.png': "Cœur d'Alsace",
-  'Crédit_Mutuel_2026.svg': 'Crédit Mutuel',
+  '1-zillisheim.webp': 'Commune de Zillisheim',
+  '2-coeur-alsace.webp': "Cœur d'Alsace",
+  '3-crédit-mutuel.webp': 'Crédit Mutuel',
 };
 
-const labelFiles = import.meta.glob('../../media/labels/*.{png,svg,jpg,jpeg,webp}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>;
+let labelNames: string[] = [];
+try {
+  labelNames = (await readdir(join(process.cwd(), 'public/media/labels'))).filter((name) =>
+    name.toLowerCase().endsWith('.webp'),
+  );
+} catch {
+  labelNames = [];
+}
 
-const labels = Object.entries(labelFiles)
-  .map(([file, src]) => {
-    const name = file.split('/').pop() ?? file;
-    return { src, alt: labelAlts[name] ?? name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') };
-  })
-  .sort((a, b) => a.alt.localeCompare(b.alt, 'fr'));
+const labels = labelNames
+  .map((name) => ({
+    src: `/media/labels/${encodeURIComponent(name)}`,
+    alt: labelAlts[name] ?? name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '),
+  }))
+  .sort((a, b) => a.src.localeCompare(b.src, 'fr'));
 ---
 
 <!doctype html>
@@ -40,13 +45,13 @@ const labels = Object.entries(labelFiles)
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{pageTitle}</title>
-    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="/logo.webp" type="image/webp" />
   </head>
   <body>
     <header class="site-header">
       <div class="site-header__bar">
         <a class="logo" href="/">
-          <img src="/logo.svg" alt="" width="44" height="44" />
+          <img src="/logo.webp" alt="" width="44" height="44" />
           <span class="logo__name">{site.name}</span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">

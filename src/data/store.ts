@@ -9,7 +9,7 @@ export type Product = {
   type: ProductType;
   /** Année de l’édition. */
   year: number;
-  /** Chemin relatif. Original dans media/, WebP publié dans public/. */
+  /** Chemin de l’original sous public-original/. Le WebP est publié dans public/. */
   image: string;
   /** Quantité encore en stock. */
   stock: number;

@@ -2,7 +2,7 @@ export type ArchiveEvent = {
   name: string;
   /** Date ISO (AAAA-MM-JJ). Le jour de la semaine est calculé à l'affichage. */
   date: string;
-  /** Chemin relatif. Originaux dans media/, WebP et WebM publiés dans public/. */
+  /** Chemin sous public/. Produit depuis public-original/. */
   media: string;
 };
 
