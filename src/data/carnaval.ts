@@ -23,15 +23,6 @@ export const carnaval: Carnaval = {
   date: '2027-01-30',
   departure: '18:31',
   arrival: '00:01',
-  groups: [
-    { name: 'Group 1' },
-    { name: 'Group 2' },
-    { name: 'Group 3' },
-    { name: 'Group 4' },
-    { name: 'Group 5' },
-    { name: 'Group 6' },
-    { name: 'Group 7' }
-  ],
   route: [
     [47.699467, 7.292806],
     [47.697614, 7.291058],
@@ -44,5 +35,14 @@ export const carnaval: Carnaval = {
     [47.696336, 7.294355],
     [47.696265, 7.294164],
     [47.696417, 7.293827],
+  ],
+  groups: [
+    { name: 'Group 1' },
+    { name: 'Group 2' },
+    { name: 'Group 3' },
+    { name: 'Group 4' },
+    { name: 'Group 5' },
+    { name: 'Group 6' },
+    { name: 'Group 7' }
   ],
 };
