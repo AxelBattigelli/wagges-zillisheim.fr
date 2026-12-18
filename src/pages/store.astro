@@ -14,20 +14,34 @@ const soldOut: Record<ProductType, string> = {
   pins: 'Épuisé',
 };
 
+function publicHref(relative: string) {
+  return `/${relative.split('/').map(encodeURIComponent).join('/')}`;
+}
+
 async function publishedImage(source: string) {
   const webp = source.replace(/\.[^.]+$/, '.webp');
   try {
     await access(path.join(process.cwd(), 'public', webp));
-    return `/${webp.split('/').map(encodeURIComponent).join('/')}`;
   } catch {
-    return null;
+    return { href: null, thumb: null };
   }
+
+  const thumb = webp.replace(/\.webp$/, '.thumb.webp');
+  let thumbHref: string | null = null;
+  try {
+    await access(path.join(process.cwd(), 'public', thumb));
+    thumbHref = publicHref(thumb);
+  } catch {
+    thumbHref = null;
+  }
+
+  return { href: publicHref(webp), thumb: thumbHref };
 }
 
 const items = await Promise.all(
   products.map(async (item) => ({
     ...item,
-    href: await publishedImage(item.image),
+    ...(await publishedImage(item.image)),
   })),
 );
 ---
@@ -48,7 +62,8 @@ const items = await Promise.all(
           {item.href && (
             <a href={item.href}>
               <img
-                src={item.href}
+                src={item.thumb ?? item.href}
+                data-src={item.thumb ? item.href : undefined}
                 alt={`${productTypes[item.type]} ${item.year}`}
                 decoding="async"
               />
@@ -68,4 +83,7 @@ const items = await Promise.all(
       ))
     }
   </ul>
+  <script>
+    import '../scripts/upgrade-images';
+  </script>
 </Base>

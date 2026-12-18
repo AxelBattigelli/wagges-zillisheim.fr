@@ -1,5 +1,5 @@
 ---
-import { readdir } from 'node:fs/promises';
+import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import { carnaval } from '../data/carnaval';
@@ -23,13 +23,26 @@ const dateLabel = formatDate(carnaval.date);
 
 const notes = ['Il est recommandé de porter le pins', 'Restos et buvettes disponibles à emporter'];
 
-let posterNames: string[] = [];
+let posters: { src: string; thumb: string | null }[] = [];
 try {
-  posterNames = (await readdir(join(process.cwd(), 'public/media/carnaval')))
-    .filter((name) => /^[12]-.+\.webp$/i.test(name))
+  const posterNames = (await readdir(join(process.cwd(), 'public/media/carnaval')))
+    .filter((name) => /^[12]-.+\.webp$/i.test(name) && !name.toLowerCase().endsWith('.thumb.webp'))
     .sort((a, b) => a.localeCompare(b, 'fr'));
+  posters = await Promise.all(
+    posterNames.map(async (name) => {
+      const thumbName = name.replace(/\.webp$/i, '.thumb.webp');
+      let thumb: string | null = null;
+      try {
+        await access(join(process.cwd(), 'public/media/carnaval', thumbName));
+        thumb = `/media/carnaval/${encodeURIComponent(thumbName)}`;
+      } catch {
+        thumb = null;
+      }
+      return { src: `/media/carnaval/${encodeURIComponent(name)}`, thumb };
+    }),
+  );
 } catch {
-  posterNames = [];
+  posters = [];
 }
 ---
 
@@ -55,10 +68,10 @@ try {
       </ul>
     </div>
     {
-      posterNames.length > 0 && (
+      posters.length > 0 && (
         <div class="carnaval-posters">
-          {posterNames.map((name) => (
-            <img src={`/media/carnaval/${encodeURIComponent(name)}`} alt="" />
+          {posters.map((poster) => (
+            <img src={poster.thumb ?? poster.src} data-src={poster.thumb ? poster.src : undefined} alt="" />
           ))}
         </div>
       )
@@ -80,6 +93,9 @@ try {
       </section>
     )
   }
+  <script>
+    import '../scripts/upgrade-images';
+  </script>
 </Base>
 
 <script>

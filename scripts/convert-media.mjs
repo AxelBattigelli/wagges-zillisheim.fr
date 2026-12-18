@@ -57,11 +57,19 @@ function outputFor(file) {
   return relative;
 }
 
+function thumbFor(relativeOut) {
+  const normalized = relativeOut.split(path.sep).join('/');
+  if (!/^(media\/archives|media\/carnaval|media\/store)\//.test(normalized)) return null;
+  if (!normalized.endsWith('.webp')) return null;
+  return relativeOut.replace(/\.webp$/, '.thumb.webp');
+}
+
 await mkdir(outputDir, { recursive: true });
 
 const files = await walk(sourceDir);
 const expected = new Set();
 let images = 0;
+let thumbs = 0;
 let videos = 0;
 let copied = 0;
 let skipped = 0;
@@ -70,9 +78,15 @@ for (const file of files) {
   const ext = path.extname(file).toLowerCase();
   const relativeOut = outputFor(file);
   const target = path.join(outputDir, relativeOut);
+  const thumbRel = imageExt.has(ext) ? thumbFor(relativeOut) : null;
+  const thumbTarget = thumbRel ? path.join(outputDir, thumbRel) : null;
   expected.add(relativeOut);
+  if (thumbRel) expected.add(thumbRel);
 
-  if (!(await stale(file, target))) {
+  const imageStale = await stale(file, target);
+  const thumbStale = thumbTarget ? await stale(file, thumbTarget) : false;
+
+  if (!imageStale && !thumbStale) {
     skipped += 1;
     continue;
   }
@@ -80,12 +94,23 @@ for (const file of files) {
   await mkdir(path.dirname(target), { recursive: true });
 
   if (imageExt.has(ext)) {
-    await sharp(file, ext === '.svg' ? { density: 384 } : undefined)
-      .rotate()
-      .resize({ width: 2400, withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toFile(target);
-    images += 1;
+    const image = sharp(file, ext === '.svg' ? { density: 384 } : undefined).rotate();
+    if (imageStale) {
+      await image
+        .clone()
+        .resize({ width: 2400, withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toFile(target);
+      images += 1;
+    }
+    if (thumbStale) {
+      await image
+        .clone()
+        .resize({ width: 48, withoutEnlargement: true })
+        .webp({ quality: 30 })
+        .toFile(thumbTarget);
+      thumbs += 1;
+    }
     continue;
   }
 
@@ -129,5 +154,5 @@ for (const file of await walk(outputDir)) {
 }
 
 console.log(
-  `public/ : ${images} image(s), ${videos} vidéo(s), ${copied} copie(s), ${skipped} déjà à jour, ${removed} retiré(s).`,
+  `public/ : ${images} image(s), ${thumbs} miniature(s), ${videos} vidéo(s), ${copied} copie(s), ${skipped} déjà à jour, ${removed} retiré(s).`,
 );
