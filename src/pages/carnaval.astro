@@ -1,4 +1,6 @@
 ---
+import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import { carnaval } from '../data/carnaval';
 
@@ -18,21 +20,50 @@ function formatDate(iso: string) {
 }
 
 const dateLabel = formatDate(carnaval.date);
+
+const notes = ['Il est recommandé de porter le pins', 'Restos et buvettes disponibles à emporter'];
+
+let posterNames: string[] = [];
+try {
+  posterNames = (await readdir(join(process.cwd(), 'public/media/carnaval')))
+    .filter((name) => /^[12]-.+\.webp$/i.test(name))
+    .sort((a, b) => a.localeCompare(b, 'fr'));
+} catch {
+  posterNames = [];
+}
 ---
 
 <Base title="Carnaval de Zillisheim" description="Date, départ, arrivée, ordre des groupes et plan du carnaval de Zillisheim.">
-  <h1 class="page-title">Carnaval de Zillisheim</h1>
-  {
-    (dateLabel || carnaval.departure || carnaval.arrival) && (
-      <p class="lede">
-        {dateLabel && <time datetime={carnaval.date}>{dateLabel}</time>}
-        {dateLabel && (carnaval.departure || carnaval.arrival) && ' · '}
-        {carnaval.departure && <time datetime={carnaval.departure}>Départ à {carnaval.departure}</time>}
-        {carnaval.departure && carnaval.arrival && ' · '}
-        {carnaval.arrival && <time datetime={carnaval.arrival}>Arrivée à {carnaval.arrival}</time>}
-      </p>
-    )
-  }
+  <div class="carnaval-intro">
+    <div>
+      <h1 class="page-title">Carnaval de Zillisheim</h1>
+      {
+        (dateLabel || carnaval.departure || carnaval.arrival) && (
+          <p class="lede">
+            {dateLabel && <time datetime={carnaval.date}>{dateLabel}</time>}
+            {dateLabel && (carnaval.departure || carnaval.arrival) && ' · '}
+            {carnaval.departure && <time datetime={carnaval.departure}>Départ à {carnaval.departure}</time>}
+            {carnaval.departure && carnaval.arrival && ' · '}
+            {carnaval.arrival && <time datetime={carnaval.arrival}>Arrivée à {carnaval.arrival}</time>}
+          </p>
+        )
+      }
+      <ul class="carnaval-notes">
+        {notes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    </div>
+    {
+      posterNames.length > 0 && (
+        <div class="carnaval-posters">
+          {posterNames.map((name) => (
+            <img src={`/media/carnaval/${encodeURIComponent(name)}`} alt="" />
+          ))}
+        </div>
+      )
+    }
+  </div>
   <section>
     <h2>Parcours</h2>
     <div id="parcours-map" class="parcours-map"></div>

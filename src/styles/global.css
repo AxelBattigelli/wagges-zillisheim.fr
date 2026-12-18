@@ -301,6 +301,39 @@ main {
   color: var(--muted);
 }
 
+.carnaval-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.carnaval-notes {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: var(--measure);
+}
+
+.carnaval-notes li + li {
+  margin-top: 0.2rem;
+}
+
+.carnaval-posters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.carnaval-posters img {
+  width: 11rem;
+  height: auto;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+}
+
 .group-order {
   max-width: var(--measure);
   margin: 0;
@@ -313,6 +346,7 @@ main {
 
 .parcours-map {
   width: min(100%, 52rem);
+  margin-inline: auto;
   height: 28rem;
   background: var(--paper-raised);
   border: 1px solid var(--line);
