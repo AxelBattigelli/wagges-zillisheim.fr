@@ -60,8 +60,8 @@ function outputFor(file) {
 function thumbFor(relativeOut) {
   const normalized = relativeOut.split(path.sep).join('/');
   if (!/^(media\/archives|media\/carnaval|media\/store)\//.test(normalized)) return null;
-  if (!normalized.endsWith('.webp')) return null;
-  return relativeOut.replace(/\.webp$/, '.thumb.webp');
+  if (!/\.(webp|webm)$/.test(normalized)) return null;
+  return relativeOut.replace(/\.(webp|webm)$/, '.thumb.webp');
 }
 
 await mkdir(outputDir, { recursive: true });
@@ -78,7 +78,7 @@ for (const file of files) {
   const ext = path.extname(file).toLowerCase();
   const relativeOut = outputFor(file);
   const target = path.join(outputDir, relativeOut);
-  const thumbRel = imageExt.has(ext) ? thumbFor(relativeOut) : null;
+  const thumbRel = imageExt.has(ext) || videoExt.has(ext) ? thumbFor(relativeOut) : null;
   const thumbTarget = thumbRel ? path.join(outputDir, thumbRel) : null;
   expected.add(relativeOut);
   if (thumbRel) expected.add(thumbRel);
@@ -115,29 +115,50 @@ for (const file of files) {
   }
 
   if (videoExt.has(ext)) {
-    await run('ffmpeg', [
-      '-y',
-      '-i',
-      file,
-      '-map',
-      '0:v:0',
-      '-map',
-      '0:a?',
-      '-c:v',
-      'libvpx-vp9',
-      '-crf',
-      '34',
-      '-b:v',
-      '0',
-      '-row-mt',
-      '1',
-      '-c:a',
-      'libopus',
-      '-b:a',
-      '96k',
-      target,
-    ]);
-    videos += 1;
+    if (imageStale) {
+      await run('ffmpeg', [
+        '-y',
+        '-i',
+        file,
+        '-map',
+        '0:v:0',
+        '-map',
+        '0:a?',
+        '-c:v',
+        'libvpx-vp9',
+        '-crf',
+        '34',
+        '-b:v',
+        '0',
+        '-row-mt',
+        '1',
+        '-c:a',
+        'libopus',
+        '-b:a',
+        '96k',
+        target,
+      ]);
+      videos += 1;
+    }
+    if (thumbStale) {
+      await run('ffmpeg', [
+        '-y',
+        '-ss',
+        '0',
+        '-i',
+        file,
+        '-frames:v',
+        '1',
+        '-vf',
+        'scale=48:-2',
+        '-c:v',
+        'libwebp',
+        '-quality',
+        '30',
+        thumbTarget,
+      ]);
+      thumbs += 1;
+    }
     continue;
   }
 

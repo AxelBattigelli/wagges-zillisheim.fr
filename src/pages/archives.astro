@@ -29,8 +29,8 @@ async function listMedia(folder: string) {
       const href = `/${folder.split('/').map(encodeURIComponent).join('/')}/${encodeURIComponent(name)}`;
       const video = videoExt.has(ext);
       let thumb: string | null = null;
-      if (!video && ext === '.webp') {
-        const thumbName = name.replace(/\.webp$/i, '.thumb.webp');
+      if (ext === '.webp' || video) {
+        const thumbName = name.replace(/\.(webp|webm|mp4)$/i, '.thumb.webp');
         try {
           await access(path.join(process.cwd(), 'public', folder, thumbName));
           thumb = `/${folder.split('/').map(encodeURIComponent).join('/')}/${encodeURIComponent(thumbName)}`;
@@ -82,10 +82,20 @@ function formatDate(iso: string) {
               {event.files.map((file) => (
                 <li>
                   {file.video ? (
-                    <video data-src={file.href} controls preload="none" />
+                    <video
+                      data-poster={file.thumb ?? undefined}
+                      data-src={file.href}
+                      controls
+                      preload="none"
+                    />
                   ) : (
                     <a href={file.href}>
-                      <img src={file.thumb ?? undefined} data-src={file.href} alt={event.name} decoding="async" />
+                      <img
+                        data-thumb={file.thumb ?? undefined}
+                        data-src={file.href}
+                        alt={event.name}
+                        decoding="async"
+                      />
                     </a>
                   )}
                 </li>
@@ -101,7 +111,12 @@ function formatDate(iso: string) {
 
     const videos = document.querySelectorAll<HTMLVideoElement>('video[data-src]');
     const loadVideo = (el: HTMLVideoElement) => {
+      const poster = el.dataset.poster;
       const src = el.dataset.src;
+      if (poster) {
+        el.poster = poster;
+        delete el.dataset.poster;
+      }
       if (!src) return;
       el.src = src;
       delete el.dataset.src;

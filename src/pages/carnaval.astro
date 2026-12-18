@@ -71,7 +71,7 @@ try {
       posters.length > 0 && (
         <div class="carnaval-posters">
           {posters.map((poster) => (
-            <img src={poster.thumb ?? poster.src} data-src={poster.thumb ? poster.src : undefined} alt="" />
+            <img data-thumb={poster.thumb ?? undefined} data-src={poster.src} alt="" />
           ))}
         </div>
       )

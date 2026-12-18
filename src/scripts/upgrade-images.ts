@@ -1,7 +1,12 @@
 function upgrade(el: HTMLImageElement) {
   const src = el.dataset.src;
+  const thumb = el.dataset.thumb;
   if (!src) return;
   delete el.dataset.src;
+  if (thumb) {
+    el.src = thumb;
+    delete el.dataset.thumb;
+  }
   const full = new Image();
   full.decoding = 'async';
   full.onload = () => {

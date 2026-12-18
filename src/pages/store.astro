@@ -62,8 +62,8 @@ const items = await Promise.all(
           {item.href && (
             <a href={item.href}>
               <img
-                src={item.thumb ?? item.href}
-                data-src={item.thumb ? item.href : undefined}
+                data-thumb={item.thumb ?? undefined}
+                data-src={item.href}
                 alt={`${productTypes[item.type]} ${item.year}`}
                 decoding="async"
               />
