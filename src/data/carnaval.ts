@@ -1,5 +1,11 @@
 export type CarnavalGroup = {
   name: string;
+  /** C = Clique, M = Musique, G = Guggenmusik. */
+  type?: string;
+  city?: string;
+  /** F = France, D = Allemagne, CH = Suisse. */
+  country?: string;
+  website?: string;
 };
 
 export type Carnaval = {
@@ -7,8 +13,6 @@ export type Carnaval = {
   date: string;
   /** Heure de départ, 24 h (HH:MM). */
   departure: string;
-  /** Heure d'arrivée, 24 h (HH:MM). Après minuit si elle est inférieure au départ. */
-  arrival?: string;
   /** Ordre de passage, du premier au dernier. */
   groups: CarnavalGroup[];
   /**
@@ -22,7 +26,6 @@ export type Carnaval = {
 export const carnaval: Carnaval = {
   date: '2027-01-30',
   departure: '18:31',
-  arrival: '00:01',
   route: [
     [47.699467, 7.292806],
     [47.697614, 7.291058],
@@ -37,12 +40,20 @@ export const carnaval: Carnaval = {
     [47.696417, 7.293827],
   ],
   groups: [
-    { name: 'Group 1' },
-    { name: 'Group 2' },
-    { name: 'Group 3' },
-    { name: 'Group 4' },
-    { name: 'Group 5' },
-    { name: 'Group 6' },
-    { name: 'Group 7' }
+    {
+      type: "",
+      name: 'Voiture ouvreuse Brigade verte',
+      city: "",
+      country: "F",
+      website: "",
+    },
+    {
+      type: "C", // C, M, G
+      name: 'Group',
+      city: "xxx",
+      country: "xxx", // F, D, CH
+      website: "xxx",
+    },
+    { name: 'Group 2' }
   ],
 };

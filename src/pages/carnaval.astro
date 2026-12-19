@@ -21,6 +21,34 @@ function formatDate(iso: string) {
 
 const dateLabel = formatDate(carnaval.date);
 
+const groupTypes: Record<string, string> = {
+  C: 'Clique',
+  M: 'Musique',
+  G: 'Guggenmusik',
+};
+
+const countries: Record<string, string> = {
+  F: 'France',
+  D: 'Allemagne',
+  CH: 'Suisse',
+};
+
+function groupWebsite(url?: string) {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function groupLabel(value: string | undefined, labels: Record<string, string>) {
+  if (!value) return '';
+  return labels[value] ?? value;
+}
+
 const notes = ['Il est recommandé de porter le pins', 'Restos et buvettes disponibles à emporter'];
 
 let posters: { src: string; thumb: string | null }[] = [];
@@ -46,18 +74,16 @@ try {
 }
 ---
 
-<Base title="Carnaval de Zillisheim" description="Date, départ, arrivée, ordre des groupes et plan du carnaval de Zillisheim.">
+<Base title="Carnaval de Zillisheim" description="Date, départ, ordre des groupes et plan du carnaval de Zillisheim.">
   <div class="carnaval-intro">
     <div>
       <h1 class="page-title">Carnaval de Zillisheim</h1>
       {
-        (dateLabel || carnaval.departure || carnaval.arrival) && (
+        (dateLabel || carnaval.departure) && (
           <p class="lede">
             {dateLabel && <time datetime={carnaval.date}>{dateLabel}</time>}
-            {dateLabel && (carnaval.departure || carnaval.arrival) && ' · '}
+            {dateLabel && carnaval.departure && ' · '}
             {carnaval.departure && <time datetime={carnaval.departure}>Départ à {carnaval.departure}</time>}
-            {carnaval.departure && carnaval.arrival && ' · '}
-            {carnaval.arrival && <time datetime={carnaval.arrival}>Arrivée à {carnaval.arrival}</time>}
           </p>
         )
       }
@@ -84,12 +110,42 @@ try {
   {
     carnaval.groups.length > 0 && (
       <section>
-        <h2>Ordre des groupes</h2>
-        <ol class="group-order">
-          {carnaval.groups.map((group) => (
-            <li>{group.name}</li>
-          ))}
-        </ol>
+        <h2 id="ordre-des-groupes">Ordre des groupes</h2>
+        <div class="group-table-wrap">
+          <table class="group-order" aria-labelledby="ordre-des-groupes">
+            <thead>
+              <tr>
+                <th scope="col">N°</th>
+                <th scope="col">Type</th>
+                <th scope="col">Groupe</th>
+                <th scope="col">Ville</th>
+                <th scope="col">Pays</th>
+              </tr>
+            </thead>
+            <tbody>
+              {carnaval.groups.map((group, index) => {
+                const website = groupWebsite(group.website);
+                return (
+                  <tr>
+                    <td class="group-order__num">{index + 1}</td>
+                    <td>{groupLabel(group.type, groupTypes)}</td>
+                    <td>
+                      {website ? (
+                        <a class="group-order__name" href={website} rel="noopener noreferrer" target="_blank">
+                          {group.name}
+                        </a>
+                      ) : (
+                        <span class="group-order__name">{group.name}</span>
+                      )}
+                    </td>
+                    <td>{group.city || ''}</td>
+                    <td>{groupLabel(group.country, countries)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
     )
   }
