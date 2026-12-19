@@ -8,13 +8,23 @@ export type Sponsor = {
 
 export const sponsors: Sponsor[] = [
   {
-    name: 'Commune de Zillisheim',
-    file: 'zillisheim.webp',
-    href: 'https://www.zillisheim.fr/'
+    name: 'Passion Clim',
+    file: 'passion-clim.webp',
+    href: 'https://www.passionclim.fr/'
+  },
+  {
+    name: 'Agence Valoir Immobilier',
+    file: 'agence-valoir-immobilier.webp',
+    href: 'https://agencevaloirimmobilier.fr/'
+  },
+  {
+    name: "Mader",
+    file: 'mader.webp',
+    href: 'https://www.mader-sa.fr/'
   },
   {
     name: "Sondenecker",
     file: 'sondenecker.webp',
     href: 'https://www.sondenecker.fr/'
-  }
+  },
 ];
