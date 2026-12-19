@@ -3,12 +3,20 @@
 
 <div class="viewer" hidden>
   <button type="button" class="viewer__close" aria-label="Fermer"></button>
-  <button type="button" class="viewer__nav viewer__nav--prev" aria-label="Précédent"></button>
+  <button type="button" class="viewer__nav viewer__nav--prev" aria-label="Précédent">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 5 9 12l6 7"></path>
+    </svg>
+  </button>
   <div class="viewer__stage">
     <img alt="" hidden />
     <video controls playsinline hidden></video>
   </div>
-  <button type="button" class="viewer__nav viewer__nav--next" aria-label="Suivant"></button>
+  <button type="button" class="viewer__nav viewer__nav--next" aria-label="Suivant">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 5l6 7-6 7"></path>
+    </svg>
+  </button>
 </div>
 <script>
   const viewer = document.querySelector<HTMLElement>('.viewer');

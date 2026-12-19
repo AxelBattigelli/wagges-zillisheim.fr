@@ -466,17 +466,15 @@ body.viewer-open {
   display: none;
 }
 
-.viewer__nav--prev::before,
-.viewer__nav--next::before {
-  transform: translateY(-0.08em);
-}
-
-.viewer__nav--prev::before {
-  content: "‹";
-}
-
-.viewer__nav--next::before {
-  content: "›";
+.viewer__nav svg {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .viewer__close:hover,
