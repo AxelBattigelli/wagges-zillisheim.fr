@@ -547,17 +547,19 @@ body.viewer-open {
 .carnaval-posters {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 0.75rem;
   margin-left: auto;
 }
 
 .carnaval-posters .viewer-open {
-  width: 11rem;
+  width: auto;
+  height: 19.5rem;
 }
 
 .carnaval-posters img {
-  width: 100%;
-  height: auto;
+  width: auto;
+  height: 100%;
   background: var(--paper-raised);
   border: 1px solid var(--line);
 }
