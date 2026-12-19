@@ -2,6 +2,7 @@
 import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
+import MediaViewer from '../components/MediaViewer.astro';
 import { carnaval } from '../data/carnaval';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {
@@ -95,9 +96,18 @@ try {
     </div>
     {
       posters.length > 0 && (
-        <div class="carnaval-posters">
-          {posters.map((poster) => (
-            <img src={poster.thumb ?? undefined} data-src={poster.src} alt="" decoding="async" />
+        <div class="carnaval-posters" data-viewer-gallery>
+          {posters.map((poster, index) => (
+            <button
+              type="button"
+              class="viewer-open"
+              data-viewer-open
+              data-src={poster.src}
+              data-kind="image"
+              aria-label={`Agrandir l'affiche ${index + 1}`}
+            >
+              <img src={poster.thumb ?? undefined} data-src={poster.src} alt="" decoding="async" />
+            </button>
           ))}
         </div>
       )
@@ -149,6 +159,7 @@ try {
       </section>
     )
   }
+  <MediaViewer />
   <script>
     import '../scripts/upgrade-images';
   </script>

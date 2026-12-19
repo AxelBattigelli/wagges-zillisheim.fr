@@ -1,0 +1,97 @@
+---
+---
+
+<div class="viewer" hidden>
+  <button type="button" class="viewer__close" aria-label="Fermer"></button>
+  <button type="button" class="viewer__nav viewer__nav--prev" aria-label="Précédent"></button>
+  <div class="viewer__stage">
+    <img alt="" hidden />
+    <video controls playsinline hidden></video>
+  </div>
+  <button type="button" class="viewer__nav viewer__nav--next" aria-label="Suivant"></button>
+</div>
+<script>
+  const viewer = document.querySelector<HTMLElement>('.viewer');
+  const stage = viewer?.querySelector<HTMLElement>('.viewer__stage');
+  const image = viewer?.querySelector<HTMLImageElement>('img');
+  const video = viewer?.querySelector<HTMLVideoElement>('video');
+  if (!viewer || !stage || !image || !video) throw new Error('Lecteur média manquant');
+
+  const prev = viewer.querySelector<HTMLButtonElement>('.viewer__nav--prev');
+  const next = viewer.querySelector<HTMLButtonElement>('.viewer__nav--next');
+
+  let items: HTMLButtonElement[] = [];
+  let index = 0;
+
+  function setNavVisible(visible: boolean) {
+    if (prev) prev.hidden = !visible;
+    if (next) next.hidden = !visible;
+  }
+
+  function show(nextIndex: number) {
+    if (!items.length) return;
+    index = (nextIndex + items.length) % items.length;
+    const button = items[index];
+    const src = button.dataset.src;
+    if (!src) return;
+    video.pause();
+    if (button.dataset.kind === 'video') {
+      image.hidden = true;
+      image.removeAttribute('src');
+      video.hidden = false;
+      if (video.src !== new URL(src, location.href).href) {
+        video.src = src;
+        video.load();
+      }
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.hidden = true;
+      video.removeAttribute('src');
+      video.load();
+      image.hidden = false;
+      image.src = src;
+    }
+  }
+
+  function open(button: HTMLButtonElement) {
+    const gallery = button.closest('[data-viewer-gallery]');
+    items = gallery
+      ? [...gallery.querySelectorAll<HTMLButtonElement>('[data-viewer-open]')]
+      : [button];
+    index = items.indexOf(button);
+    viewer.hidden = false;
+    document.body.classList.add('viewer-open');
+    setNavVisible(items.length > 1);
+    show(index);
+  }
+
+  function close() {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    image.removeAttribute('src');
+    viewer.hidden = true;
+    document.body.classList.remove('viewer-open');
+    items = [];
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-viewer-open]').forEach((button) => {
+    button.addEventListener('click', () => open(button));
+  });
+
+  viewer.querySelector('.viewer__close')?.addEventListener('click', close);
+  prev?.addEventListener('click', () => show(index - 1));
+  next?.addEventListener('click', () => show(index + 1));
+
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer) close();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (viewer.hidden) return;
+    if (event.key === 'Escape') close();
+    if (event.key === 'ArrowLeft') show(index - 1);
+    if (event.key === 'ArrowRight') show(index + 1);
+  });
+</script>

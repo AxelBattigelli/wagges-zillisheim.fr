@@ -2,6 +2,7 @@
 import { access, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import Base from '../layouts/Base.astro';
+import MediaViewer from '../components/MediaViewer.astro';
 import { archives } from '../data/archives';
 
 const imageExt = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
@@ -78,12 +79,13 @@ function formatDate(iso: string) {
             {formatDate(event.date)}
           </time>
           {event.files.length > 0 && (
-            <ul class="archive-gallery">
+            <ul class="archive-gallery" data-viewer-gallery>
               {event.files.map((file) => (
                 <li>
                   <button
                     type="button"
-                    class="archive-gallery__open"
+                    class="viewer-open"
+                    data-viewer-open
                     data-src={file.href}
                     data-kind={file.video ? 'video' : 'image'}
                     aria-label={file.video ? `Lire la vidéo, ${event.name}` : `Agrandir la photo, ${event.name}`}
@@ -107,90 +109,8 @@ function formatDate(iso: string) {
       ))
     }
   </ul>
-  <div class="viewer" hidden>
-    <button type="button" class="viewer__close" aria-label="Fermer"></button>
-    <button type="button" class="viewer__nav viewer__nav--prev" aria-label="Précédent"></button>
-    <div class="viewer__stage">
-      <img alt="" hidden />
-      <video controls playsinline hidden></video>
-    </div>
-    <button type="button" class="viewer__nav viewer__nav--next" aria-label="Suivant"></button>
-  </div>
+  <MediaViewer />
   <script>
     import '../scripts/upgrade-images';
-
-    const viewer = document.querySelector<HTMLElement>('.viewer');
-    const stage = viewer?.querySelector<HTMLElement>('.viewer__stage');
-    const image = viewer?.querySelector<HTMLImageElement>('img');
-    const video = viewer?.querySelector<HTMLVideoElement>('video');
-    if (!viewer || !stage || !image || !video) throw new Error('Lecteur archives manquant');
-
-    let items: HTMLButtonElement[] = [];
-    let index = 0;
-
-    function show(next: number) {
-      if (!items.length) return;
-      index = (next + items.length) % items.length;
-      const button = items[index];
-      const src = button.dataset.src;
-      if (!src) return;
-      video.pause();
-      if (button.dataset.kind === 'video') {
-        image.hidden = true;
-        image.removeAttribute('src');
-        video.hidden = false;
-        if (video.src !== new URL(src, location.href).href) {
-          video.src = src;
-          video.load();
-        }
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-        video.hidden = true;
-        video.removeAttribute('src');
-        video.load();
-        image.hidden = false;
-        image.src = src;
-      }
-    }
-
-    function open(button: HTMLButtonElement) {
-      const gallery = button.closest('.archive-gallery');
-      if (!gallery) return;
-      items = [...gallery.querySelectorAll<HTMLButtonElement>('.archive-gallery__open')];
-      index = items.indexOf(button);
-      viewer.hidden = false;
-      document.body.classList.add('viewer-open');
-      show(index);
-    }
-
-    function close() {
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      image.removeAttribute('src');
-      viewer.hidden = true;
-      document.body.classList.remove('viewer-open');
-      items = [];
-    }
-
-    document.querySelectorAll<HTMLButtonElement>('.archive-gallery__open').forEach((button) => {
-      button.addEventListener('click', () => open(button));
-    });
-
-    viewer.querySelector('.viewer__close')?.addEventListener('click', close);
-    viewer.querySelector('.viewer__nav--prev')?.addEventListener('click', () => show(index - 1));
-    viewer.querySelector('.viewer__nav--next')?.addEventListener('click', () => show(index + 1));
-
-    viewer.addEventListener('click', (event) => {
-      if (event.target === viewer) close();
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (viewer.hidden) return;
-      if (event.key === 'Escape') close();
-      if (event.key === 'ArrowLeft') show(index - 1);
-      if (event.key === 'ArrowRight') show(index + 1);
-    });
   </script>
 </Base>

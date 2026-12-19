@@ -362,7 +362,7 @@ main {
   background: var(--paper);
 }
 
-.archive-gallery__open {
+.viewer-open {
   display: block;
   width: 100%;
   padding: 0;
@@ -462,6 +462,10 @@ body.viewer-open {
   font-size: 2.4rem;
 }
 
+.viewer__nav[hidden] {
+  display: none;
+}
+
 .viewer__nav--prev::before,
 .viewer__nav--next::before {
   transform: translateY(-0.08em);
@@ -502,7 +506,7 @@ body.viewer-open {
   background: var(--paper);
 }
 
-.store-list a {
+.store-list .viewer-open {
   color: inherit;
 }
 
@@ -547,8 +551,12 @@ body.viewer-open {
   margin-left: auto;
 }
 
-.carnaval-posters img {
+.carnaval-posters .viewer-open {
   width: 11rem;
+}
+
+.carnaval-posters img {
+  width: 100%;
   height: auto;
   background: var(--paper-raised);
   border: 1px solid var(--line);

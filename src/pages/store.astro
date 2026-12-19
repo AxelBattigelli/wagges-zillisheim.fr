@@ -2,6 +2,7 @@
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import Base from '../layouts/Base.astro';
+import MediaViewer from '../components/MediaViewer.astro';
 import { products, productTypes, type ProductType } from '../data/store';
 
 const priceFormat = new Intl.NumberFormat('fr-FR', {
@@ -55,19 +56,26 @@ const items = await Promise.all(
     </p>
     <p>Paiement possible en espèces, par chèque ou par virement.</p>
   </div>
-  <ul class="store-list">
+  <ul class="store-list" data-viewer-gallery>
     {
       items.map((item) => (
         <li>
           {item.href && (
-            <a href={item.href}>
+            <button
+              type="button"
+              class="viewer-open"
+              data-viewer-open
+              data-src={item.href}
+              data-kind="image"
+              aria-label={`Agrandir ${productTypes[item.type]} ${item.year}`}
+            >
               <img
                 src={item.thumb ?? undefined}
                 data-src={item.href}
                 alt={`${productTypes[item.type]} ${item.year}`}
                 decoding="async"
               />
-            </a>
+            </button>
           )}
           <div class="store-list__body">
             <p class="store-list__title">
@@ -83,6 +91,7 @@ const items = await Promise.all(
       ))
     }
   </ul>
+  <MediaViewer />
   <script>
     import '../scripts/upgrade-images';
   </script>
