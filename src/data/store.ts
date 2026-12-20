@@ -41,6 +41,13 @@ export const products: Product[] = [
   },
   {
     type: 'plaquette',
+    year: 2025,
+    image: 'media/store/2025/plaquette.jpg',
+    stock: 10,
+    price: 10,
+  },
+  {
+    type: 'plaquette',
     year: 2024,
     image: 'media/store/2024/plaquette.jpg',
     stock: 0,
