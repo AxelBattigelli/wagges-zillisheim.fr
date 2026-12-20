@@ -1,6 +1,7 @@
 ---
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import Base from '../layouts/Base.astro';
 import { events } from '../data/events';
 import { site } from '../data/site';
@@ -60,6 +61,22 @@ const upcoming = withPhoto
 const past = withPhoto
   .filter((event) => event.date < todayIso && eventYear(event.date) === year)
   .sort((a, b) => b.date.localeCompare(a.date));
+
+const sponsorLogos = await Promise.all(
+  sponsors.map(async (sponsor) => {
+    const file = join(process.cwd(), 'public/media/sponsors', sponsor.file);
+    let width = 3;
+    let height = 2;
+    try {
+      const meta = await sharp(file).metadata();
+      width = meta.width ?? width;
+      height = meta.height ?? height;
+    } catch {
+      /* keep the fallback ratio if the file cannot be read */
+    }
+    return { ...sponsor, width, height };
+  }),
+);
 ---
 
 <Base title={site.name} description="Les Wagges, société de carnaval de Zillisheim.">
@@ -85,7 +102,7 @@ const past = withPhoto
                   </a>
                 )}
               </div>
-              {event.photo && <img class="rdv__photo" src={event.photo} alt="" />}
+              {event.photo && <img class="rdv__photo" src={event.photo} alt="" width="4" height="3" />}
             </li>
           ))}
         </ul>
@@ -109,7 +126,7 @@ const past = withPhoto
                   {event.departure && <span>Départ à {formatTime(event.departure)}</span>}
                 </p>
               </div>
-              {event.photo && <img class="rdv__photo" src={event.photo} alt="" />}
+              {event.photo && <img class="rdv__photo" src={event.photo} alt="" width="4" height="3" />}
             </li>
           ))}
         </ul>
@@ -124,16 +141,26 @@ const past = withPhoto
     <h2 id="sponsors">Nos partenaires</h2>
     <p class="lede">Ils nous soutiennent pour la réalisation de cette édition.</p>
     {
-      sponsors.length > 0 ? (
+      sponsorLogos.length > 0 ? (
         <ul class="sponsors">
-          {sponsors.map((sponsor) => (
+          {sponsorLogos.map((sponsor) => (
             <li>
               {sponsor.href ? (
                 <a href={sponsor.href} target="_blank" rel="noopener noreferrer">
-                  <img src={`/media/sponsors/${encodeURIComponent(sponsor.file)}`} alt={sponsor.name} />
+                  <img
+                    src={`/media/sponsors/${encodeURIComponent(sponsor.file)}`}
+                    alt={sponsor.name}
+                    width={sponsor.width}
+                    height={sponsor.height}
+                  />
                 </a>
               ) : (
-                <img src={`/media/sponsors/${encodeURIComponent(sponsor.file)}`} alt={sponsor.name} />
+                <img
+                  src={`/media/sponsors/${encodeURIComponent(sponsor.file)}`}
+                  alt={sponsor.name}
+                  width={sponsor.width}
+                  height={sponsor.height}
+                />
               )}
             </li>
           ))}

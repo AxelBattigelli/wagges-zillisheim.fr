@@ -359,6 +359,7 @@ main {
 .archive-gallery img,
 .archive-gallery video {
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   background: var(--paper);

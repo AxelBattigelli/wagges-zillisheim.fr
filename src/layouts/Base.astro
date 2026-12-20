@@ -1,6 +1,7 @@
 ---
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import '../styles/global.css';
 import { site } from '../data/site';
 
@@ -30,12 +31,28 @@ try {
   labelNames = [];
 }
 
-const labels = labelNames
-  .map((name) => ({
-    src: `/media/labels/${encodeURIComponent(name)}`,
-    alt: labelAlts[name] ?? name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '),
-  }))
-  .sort((a, b) => a.src.localeCompare(b.src, 'fr'));
+const labels = (
+  await Promise.all(
+    labelNames.map(async (name) => {
+      const file = join(process.cwd(), 'public/media/labels', name);
+      let width = 3;
+      let height = 2;
+      try {
+        const meta = await sharp(file).metadata();
+        width = meta.width ?? width;
+        height = meta.height ?? height;
+      } catch {
+        /* keep the fallback ratio if the file cannot be read */
+      }
+      return {
+        src: `/media/labels/${encodeURIComponent(name)}`,
+        alt: labelAlts[name] ?? name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '),
+        width,
+        height,
+      };
+    }),
+  )
+).sort((a, b) => a.src.localeCompare(b.src, 'fr'));
 ---
 
 <!doctype html>
@@ -109,7 +126,7 @@ const labels = labelNames
             <ul class="footer-labels">
               {labels.map((label) => (
                 <li>
-                  <img src={label.src} alt={label.alt} />
+                  <img src={label.src} alt={label.alt} width={label.width} height={label.height} />
                 </li>
               ))}
             </ul>
