@@ -176,7 +176,12 @@ const labels = (
         });
 
         fit();
-        window.addEventListener('resize', fit);
+        let lastWidth = window.innerWidth;
+        window.addEventListener('resize', () => {
+          if (window.innerWidth === lastWidth) return;
+          lastWidth = window.innerWidth;
+          fit();
+        });
         document.fonts?.ready.then(fit);
       }
     </script>
