@@ -48,8 +48,23 @@ export const archives: ArchiveEvent[] = [
     media: 'media/archives/2023/pfastatt',
   },
   {
+    name: 'Visite à l\'EHPAD Jean DOLLFUS',
+    date: '2023-03-04',
+    media: 'media/archives/2023/ehpad-jean-dollfus',
+  },
+  {
+    name: 'Carnaval de Mulhouse',
+    date: '2023-02-26',
+    media: 'media/archives/2023/mulhouse',
+  },
+  {
     name: 'Carnaval de Lörrach',
     date: '2023-02-19',
     media: 'media/archives/2023/lörrach',
+  },
+  {
+    name: 'Carnaval de Kembs',
+    date: '2022-02-19',
+    media: 'media/archives/2022/kembs',
   },
 ];
