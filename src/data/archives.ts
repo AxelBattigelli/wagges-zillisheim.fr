@@ -37,4 +37,19 @@ export const archives: ArchiveEvent[] = [
     date: '2024-03-16',
     media: 'media/archives/2024/schlierbach',
   },
+  {
+    name: 'Carnaval de Cernay',
+    date: '2023-04-02',
+    media: 'media/archives/2023/cernay',
+  },
+  {
+    name: 'Carnaval de Pfastatt',
+    date: '2023-03-12',
+    media: 'media/archives/2023/pfastatt',
+  },
+  {
+    name: 'Carnaval de Lörrach',
+    date: '2023-02-19',
+    media: 'media/archives/2023/lörrach',
+  },
 ];
