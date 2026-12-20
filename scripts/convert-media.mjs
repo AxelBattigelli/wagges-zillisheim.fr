@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
-import { copyFile, mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -57,11 +58,43 @@ function outputFor(file) {
   return relative;
 }
 
+function inGallery(relativeOut) {
+  const normalized = relativeOut.split(path.sep).join('/');
+  return /^(media\/archives|media\/carnaval|media\/store)\//.test(normalized);
+}
+
 function thumbFor(relativeOut) {
   const normalized = relativeOut.split(path.sep).join('/');
-  if (!/^(media\/archives|media\/carnaval|media\/store)\//.test(normalized)) return null;
+  if (!inGallery(relativeOut)) return null;
   if (!/\.(webp|webm)$/.test(normalized)) return null;
   return relativeOut.replace(/\.(webp|webm)$/, '.thumb.webp');
+}
+
+function posterFor(relativeOut) {
+  const normalized = relativeOut.split(path.sep).join('/');
+  if (!inGallery(relativeOut)) return null;
+  if (!/\.webm$/.test(normalized)) return null;
+  return relativeOut.replace(/\.webm$/, '.webp');
+}
+
+async function writeStill(image, target, { width, quality }) {
+  await image
+    .clone()
+    .resize({ width, withoutEnlargement: true })
+    .webp({ quality })
+    .toFile(target);
+}
+
+async function extractFrame(file) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'wagges-frame-'));
+  const frame = path.join(dir, 'frame.png');
+  try {
+    await run('ffmpeg', ['-y', '-ss', '0', '-i', file, '-frames:v', '1', '-update', '1', frame]);
+    return { dir, frame };
+  } catch (error) {
+    await rm(dir, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 await mkdir(outputDir, { recursive: true });
@@ -69,6 +102,7 @@ await mkdir(outputDir, { recursive: true });
 const files = await walk(sourceDir);
 const expected = new Set();
 let images = 0;
+let posters = 0;
 let thumbs = 0;
 let videos = 0;
 let copied = 0;
@@ -79,14 +113,18 @@ for (const file of files) {
   const relativeOut = outputFor(file);
   const target = path.join(outputDir, relativeOut);
   const thumbRel = imageExt.has(ext) || videoExt.has(ext) ? thumbFor(relativeOut) : null;
+  const posterRel = videoExt.has(ext) ? posterFor(relativeOut) : null;
   const thumbTarget = thumbRel ? path.join(outputDir, thumbRel) : null;
+  const posterTarget = posterRel ? path.join(outputDir, posterRel) : null;
   expected.add(relativeOut);
   if (thumbRel) expected.add(thumbRel);
+  if (posterRel) expected.add(posterRel);
 
-  const imageStale = await stale(file, target);
+  const outputStale = await stale(file, target);
   const thumbStale = thumbTarget ? await stale(file, thumbTarget) : false;
+  const posterStale = posterTarget ? await stale(file, posterTarget) : false;
 
-  if (!imageStale && !thumbStale) {
+  if (!outputStale && !thumbStale && !posterStale) {
     skipped += 1;
     continue;
   }
@@ -95,27 +133,19 @@ for (const file of files) {
 
   if (imageExt.has(ext)) {
     const image = sharp(file, ext === '.svg' ? { density: 384 } : undefined).rotate();
-    if (imageStale) {
-      await image
-        .clone()
-        .resize({ width: 2400, withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toFile(target);
+    if (outputStale) {
+      await writeStill(image, target, { width: 2400, quality: 80 });
       images += 1;
     }
     if (thumbStale) {
-      await image
-        .clone()
-        .resize({ width: 48, withoutEnlargement: true })
-        .webp({ quality: 30 })
-        .toFile(thumbTarget);
+      await writeStill(image, thumbTarget, { width: 48, quality: 30 });
       thumbs += 1;
     }
     continue;
   }
 
   if (videoExt.has(ext)) {
-    if (imageStale) {
+    if (outputStale) {
       await run('ffmpeg', [
         '-y',
         '-i',
@@ -140,24 +170,21 @@ for (const file of files) {
       ]);
       videos += 1;
     }
-    if (thumbStale) {
-      await run('ffmpeg', [
-        '-y',
-        '-ss',
-        '0',
-        '-i',
-        file,
-        '-frames:v',
-        '1',
-        '-vf',
-        'scale=48:-2',
-        '-c:v',
-        'libwebp',
-        '-quality',
-        '30',
-        thumbTarget,
-      ]);
-      thumbs += 1;
+    if (posterStale || thumbStale) {
+      const extracted = await extractFrame(file);
+      try {
+        const frame = sharp(extracted.frame);
+        if (posterStale) {
+          await writeStill(frame, posterTarget, { width: 2400, quality: 80 });
+          posters += 1;
+        }
+        if (thumbStale) {
+          await writeStill(frame, thumbTarget, { width: 48, quality: 30 });
+          thumbs += 1;
+        }
+      } finally {
+        await rm(extracted.dir, { recursive: true, force: true });
+      }
     }
     continue;
   }
@@ -175,5 +202,5 @@ for (const file of await walk(outputDir)) {
 }
 
 console.log(
-  `public/ : ${images} image(s), ${thumbs} miniature(s), ${videos} vidéo(s), ${copied} copie(s), ${skipped} déjà à jour, ${removed} retiré(s).`,
+  `public/ : ${images} image(s), ${posters} affiche(s), ${thumbs} miniature(s), ${videos} vidéo(s), ${copied} copie(s), ${skipped} déjà à jour, ${removed} retiré(s).`,
 );
