@@ -21,7 +21,7 @@ export const events: Meetup[] = [
   },
   {
     name: 'Carnaval de Pfastatt',
-    date: '2027-03-??',
+    date: '2027-03-14',
     departure: '14:31',
     vedette: 'pfastatt.webp',
   },
