@@ -47,6 +47,9 @@
       image.hidden = true;
       image.removeAttribute('src');
       video.hidden = false;
+      const poster = button.querySelector('img')?.currentSrc;
+      if (poster) video.poster = poster;
+      else video.removeAttribute('poster');
       if (video.src !== new URL(src, location.href).href) {
         video.src = src;
         video.load();
@@ -77,6 +80,7 @@
   function close() {
     video.pause();
     video.removeAttribute('src');
+    video.removeAttribute('poster');
     video.load();
     image.removeAttribute('src');
     viewer.hidden = true;
