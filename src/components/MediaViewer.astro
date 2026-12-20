@@ -96,6 +96,15 @@
     if (event.target === viewer) close();
   });
 
+  function preventBackgroundScroll(event: Event) {
+    if (viewer.hidden) return;
+    if (event.target instanceof Element && event.target.closest('video')) return;
+    event.preventDefault();
+  }
+
+  viewer.addEventListener('wheel', preventBackgroundScroll, { passive: false });
+  viewer.addEventListener('touchmove', preventBackgroundScroll, { passive: false });
+
   document.addEventListener('keydown', (event) => {
     if (viewer.hidden) return;
     if (event.key === 'Escape') close();

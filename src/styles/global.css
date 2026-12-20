@@ -376,8 +376,10 @@ main {
   cursor: zoom-in;
 }
 
+html:has(body.viewer-open),
 body.viewer-open {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .viewer {
@@ -390,6 +392,12 @@ body.viewer-open {
   gap: 0.5rem;
   padding: 3.5rem 0.75rem 1.25rem;
   background: rgb(28 20 18 / 88%);
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.viewer video {
+  touch-action: auto;
 }
 
 .viewer[hidden] {
