@@ -24,10 +24,19 @@ async function publishedImage(source: string) {
   try {
     await access(path.join(process.cwd(), 'public', webp));
   } catch {
-    return { href: null };
+    return { href: null, thumb: null };
   }
 
-  return { href: publicHref(webp) };
+  const thumb = webp.replace(/\.webp$/, '.thumb.webp');
+  let thumbHref: string | null = null;
+  try {
+    await access(path.join(process.cwd(), 'public', thumb));
+    thumbHref = publicHref(thumb);
+  } catch {
+    thumbHref = null;
+  }
+
+  return { href: publicHref(webp), thumb: thumbHref };
 }
 
 const items = await Promise.all(
@@ -61,7 +70,8 @@ const items = await Promise.all(
               aria-label={`Agrandir ${productTypes[item.type]} ${item.year}`}
             >
               <img
-                src={item.href}
+                src={item.thumb ?? item.href}
+                data-src={item.href}
                 alt={`${productTypes[item.type]} ${item.year}`}
                 width="3"
                 height="4"
@@ -84,4 +94,7 @@ const items = await Promise.all(
     }
   </ul>
   <MediaViewer />
+  <script>
+    import '../scripts/upgrade-images';
+  </script>
 </Base>

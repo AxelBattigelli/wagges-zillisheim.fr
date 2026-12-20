@@ -30,8 +30,8 @@ async function listMedia(folder: string) {
       const href = `/${folder.split('/').map(encodeURIComponent).join('/')}/${encodeURIComponent(name)}`;
       const video = videoExt.has(ext);
       let thumb: string | null = null;
-      if (video) {
-        const thumbName = name.replace(/\.(webm|mp4)$/i, '.thumb.webp');
+      if (ext === '.webp' || video) {
+        const thumbName = name.replace(/\.(webp|webm|mp4)$/i, '.thumb.webp');
         try {
           await access(path.join(process.cwd(), 'public', folder, thumbName));
           thumb = `/${folder.split('/').map(encodeURIComponent).join('/')}/${encodeURIComponent(thumbName)}`;
@@ -93,7 +93,14 @@ function formatDate(iso: string) {
                     {file.video ? (
                       <img src={file.thumb ?? undefined} alt="" width="4" height="3" decoding="async" />
                     ) : (
-                      <img src={file.href} alt="" width="4" height="3" decoding="async" />
+                      <img
+                        src={file.thumb ?? file.href}
+                        data-src={file.href}
+                        alt=""
+                        width="4"
+                        height="3"
+                        decoding="async"
+                      />
                     )}
                   </button>
                 </li>
@@ -105,4 +112,7 @@ function formatDate(iso: string) {
     }
   </ul>
   <MediaViewer />
+  <script>
+    import '../scripts/upgrade-images';
+  </script>
 </Base>

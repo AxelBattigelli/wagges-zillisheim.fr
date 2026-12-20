@@ -1,5 +1,5 @@
 ---
-import { readdir } from 'node:fs/promises';
+import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import Base from '../layouts/Base.astro';
@@ -53,7 +53,7 @@ function groupLabel(value: string | undefined, labels: Record<string, string>) {
 
 const notes = ['Il est recommandé de porter la broche ou le pins', 'Petite restauration et buvette disponibles sur place'];
 
-let posters: { src: string; width: number; height: number }[] = [];
+let posters: { src: string; thumb: string | null; width: number; height: number }[] = [];
 try {
   const posterNames = (await readdir(join(process.cwd(), 'public/media/carnaval')))
     .filter((name) => /^[12]-.+\.webp$/i.test(name) && !name.toLowerCase().endsWith('.thumb.webp'))
@@ -62,7 +62,15 @@ try {
     posterNames.map(async (name) => {
       const file = join(process.cwd(), 'public/media/carnaval', name);
       const { width = 3, height = 4 } = await sharp(file).metadata();
-      return { src: `/media/carnaval/${encodeURIComponent(name)}`, width, height };
+      const thumbName = name.replace(/\.webp$/i, '.thumb.webp');
+      let thumb: string | null = null;
+      try {
+        await access(join(process.cwd(), 'public/media/carnaval', thumbName));
+        thumb = `/media/carnaval/${encodeURIComponent(thumbName)}`;
+      } catch {
+        thumb = null;
+      }
+      return { src: `/media/carnaval/${encodeURIComponent(name)}`, thumb, width, height };
     }),
   );
 } catch {
@@ -101,7 +109,14 @@ try {
               data-kind="image"
               aria-label={`Agrandir l'affiche ${index + 1}`}
             >
-              <img src={poster.src} alt="" width={poster.width} height={poster.height} decoding="async" />
+              <img
+                src={poster.thumb ?? poster.src}
+                data-src={poster.src}
+                alt=""
+                width={poster.width}
+                height={poster.height}
+                decoding="async"
+              />
             </button>
           ))}
         </div>
@@ -155,6 +170,9 @@ try {
     )
   }
   <MediaViewer />
+  <script>
+    import '../scripts/upgrade-images';
+  </script>
 </Base>
 
 <script>
