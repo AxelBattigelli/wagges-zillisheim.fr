@@ -53,4 +53,32 @@ export const products: Product[] = [
     stock: 0,
     price: 10,
   },
+  {
+    type: 'pins',
+    year: 2023,
+    image: 'media/store/2023/pins.jpg',
+    stock: 0,
+    price: 5,
+  },
+  {
+    type: 'pins',
+    year: 2020,
+    image: 'media/store/2020/pins.jpg',
+    stock: 0,
+    price: 5,
+  },
+  {
+    type: 'pins',
+    year: 2019,
+    image: 'media/store/2019/pins.jpg',
+    stock: 0,
+    price: 5,
+  },
+  {
+    type: 'pins',
+    year: 2018,
+    image: 'media/store/2018/pins.jpg',
+    stock: 0,
+    price: 5,
+  },
 ];
