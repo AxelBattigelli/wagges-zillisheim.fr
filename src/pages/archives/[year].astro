@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArchiveList from '../../components/ArchiveList.astro';
+import ArchiveYears from '../../components/ArchiveYears.astro';
+import MediaViewer from '../../components/MediaViewer.astro';
+import { archiveYear, archiveYears, archives } from '../../data/archives';
+import { listMedia } from '../../lib/list-media';
+
+export function getStaticPaths() {
+  return archiveYears.map((year) => ({ params: { year } }));
+}
+
+const { year } = Astro.params;
+const events = await Promise.all(
+  archives
+    .filter((event) => archiveYear(event.date) === year)
+    .map(async (event) => ({
+      ...event,
+      files: await listMedia(event.media),
+    })),
+);
+---
+
+<Base title={`Archives ${year}`} description={`Archives ${year} du carnaval de Zillisheim.`}>
+  <h1 class="page-title">Archives {year}</h1>
+  <p class="lede">Photos et films de l’année {year}.</p>
+  <ArchiveYears current={year} />
+  <ArchiveList events={events} />
+  <MediaViewer />
+  <script>
+    import '../../scripts/upgrade-images';
+  </script>
+</Base>

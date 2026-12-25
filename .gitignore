@@ -3,7 +3,7 @@ dist/
 .astro/
 
 # Archives exclude because it's too big and possibly licensed
-archives/
+/archives/
 public-original/media/archives/
 # Generated from public-original/
 public/
