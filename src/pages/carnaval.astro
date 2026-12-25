@@ -23,6 +23,26 @@ function formatDate(iso: string) {
 
 const dateLabel = formatDate(carnaval.date);
 
+const start = carnaval.route[0];
+const startQuery = start ? `${start[0]},${start[1]}` : '';
+const startEncoded = startQuery ? encodeURIComponent(startQuery) : '';
+const directions = start
+  ? [
+      {
+        label: 'Google Maps',
+        href: `https://www.google.com/maps/dir/?api=1&destination=${startEncoded}`,
+      },
+      {
+        label: 'Waze',
+        href: `https://www.waze.com/ul?ll=${startEncoded}&navigate=yes`,
+      },
+      {
+        label: 'Apple Plans',
+        href: `https://maps.apple.com/?daddr=${startQuery}`,
+      },
+    ]
+  : [];
+
 const groupTypes: Record<string, string> = {
   C: 'Clique',
   M: 'Musique',
@@ -96,6 +116,22 @@ try {
           <li>{note}</li>
         ))}
       </ul>
+      {
+        directions.length > 0 && (
+          <details class="nav-apps">
+            <summary class="button">Aller au départ</summary>
+            <ul>
+              {directions.map((app) => (
+                <li>
+                  <a href={app.href} rel="noopener noreferrer" target="_blank">
+                    {app.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
+      }
     </div>
     {
       posters.length > 0 && (
@@ -172,6 +208,18 @@ try {
   <MediaViewer />
   <script>
     import '../scripts/upgrade-images';
+  </script>
+  <script>
+    const menu = document.querySelector('.nav-apps');
+    if (menu instanceof HTMLDetailsElement) {
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Node) || menu.contains(event.target)) return;
+        menu.open = false;
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') menu.open = false;
+      });
+    }
   </script>
 </Base>
 

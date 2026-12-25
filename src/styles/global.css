@@ -789,6 +789,48 @@ body.viewer-open {
   margin-top: 0.2rem;
 }
 
+.nav-apps {
+  position: relative;
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.nav-apps summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.nav-apps summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-apps ul {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  min-width: 11.5rem;
+  margin: 0;
+  padding: 0.35rem 0;
+  list-style: none;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 24px rgb(28 20 18 / 10%);
+}
+
+.nav-apps a {
+  display: block;
+  padding: 0.5rem 1rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-apps a:hover,
+.nav-apps a:focus-visible {
+  background: var(--paper);
+  color: var(--brand);
+}
+
 .carnaval-posters {
   display: flex;
   flex-wrap: wrap;
