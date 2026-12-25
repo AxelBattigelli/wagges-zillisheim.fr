@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import '../styles/global.css';
 import { site } from '../data/site';
+import { archiveYears } from '../data/archives';
 
 interface Props {
   title: string;
@@ -15,6 +16,7 @@ const pageTitle = title === site.name ? title : `${title} · ${site.name}`;
 const path = Astro.url.pathname;
 const socials = site.socials.filter((item) => item.href);
 const year = new Date().getFullYear();
+const archivesOpen = path === '/archives/' || path.startsWith('/archives/');
 
 const labelAlts: Record<string, string> = {
   '1-zillisheim.webp': 'Commune de Zillisheim',
@@ -77,11 +79,42 @@ const labels = (
         </button>
         <nav class="nav" id="site-nav" aria-label="Principal">
           {
-            site.nav.map((item) => (
-              <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
-                {item.label}
-              </a>
-            ))
+            site.nav.map((item) =>
+              item.href === '/archives/' ? (
+                <div class:list={['nav-item', 'nav-item--sub', { 'is-current': archivesOpen }]}>
+                  <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                  <button
+                    class="nav-sub-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="nav-archives"
+                    aria-label="Années des archives"
+                  >
+                    <svg viewBox="0 0 12 8" aria-hidden="true">
+                      <path d="M1.2 1.4 6 6.2 10.8 1.4"></path>
+                    </svg>
+                  </button>
+                  <ul class="nav-sub" id="nav-archives">
+                    {archiveYears.map((archiveYear) => (
+                      <li>
+                        <a
+                          href={`/archives/${archiveYear}/`}
+                          aria-current={path === `/archives/${archiveYear}/` ? 'page' : undefined}
+                        >
+                          {archiveYear}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              ),
+            )
           }
         </nav>
       </div>
@@ -158,20 +191,56 @@ const labels = (
           }
         };
 
+        const subItems = [...nav.querySelectorAll('.nav-item--sub')];
+
+        const setSubOpen = (item: Element, open: boolean) => {
+          item.classList.toggle('is-sub-open', open);
+          const button = item.querySelector('.nav-sub-toggle');
+          if (button) button.setAttribute('aria-expanded', String(open));
+        };
+
+        const closeSubs = (except?: Element) => {
+          for (const item of subItems) {
+            if (item !== except) setSubOpen(item, false);
+          }
+        };
+
         toggle.addEventListener('click', () => {
-          setOpen(!header.classList.contains('is-open'));
+          const open = !header.classList.contains('is-open');
+          setOpen(open);
+          if (!open) {
+            closeSubs();
+            return;
+          }
+          for (const item of subItems) {
+            if (item.classList.contains('is-current')) setSubOpen(item, true);
+          }
         });
+
+        for (const item of subItems) {
+          const button = item.querySelector('.nav-sub-toggle');
+          button?.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const open = !item.classList.contains('is-sub-open');
+            closeSubs(item);
+            setSubOpen(item, open);
+          });
+        }
 
         nav.addEventListener('click', (event) => {
           if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
         });
 
         document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape') setOpen(false);
+          if (event.key !== 'Escape') return;
+          closeSubs();
+          setOpen(false);
         });
 
         document.addEventListener('click', (event) => {
           if (!(event.target instanceof Node) || header.contains(event.target)) return;
+          closeSubs();
           setOpen(false);
         });
 

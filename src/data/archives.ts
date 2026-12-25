@@ -6,6 +6,10 @@ export type ArchiveEvent = {
   media: string;
 };
 
+export function archiveYear(date: string) {
+  return date.slice(0, 4);
+}
+
 export const archives: ArchiveEvent[] = [
   {
     name: 'Carnaval de Lörrach',
@@ -68,3 +72,7 @@ export const archives: ArchiveEvent[] = [
     media: 'media/archives/2022/kembs',
   },
 ];
+
+export const archiveYears = [...new Set(archives.map((event) => archiveYear(event.date)))].sort(
+  (a, b) => Number(b) - Number(a),
+);

@@ -1,0 +1,65 @@
+---
+import type { MediaFile } from '../lib/list-media';
+import type { ArchiveEvent } from '../data/archives';
+
+type ArchiveListEvent = ArchiveEvent & { files: MediaFile[] };
+
+interface Props {
+  events: ArchiveListEvent[];
+}
+
+const { events } = Astro.props;
+
+const dateFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+function formatDate(iso: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const [, year, month, day] = match;
+  const label = dateFormat.format(new Date(Number(year), Number(month) - 1, Number(day)));
+  return label.charAt(0).toLocaleUpperCase('fr-FR') + label.slice(1);
+}
+---
+
+<ul class="archive-list">
+  {
+    events.map((event) => (
+      <li>
+        <p class="archive-list__name">{event.name}</p>
+        <time class="archive-list__date" datetime={event.date}>
+          {formatDate(event.date)}
+        </time>
+        {event.files.length > 0 && (
+          <ul class="archive-gallery" data-viewer-gallery>
+            {event.files.map((file) => (
+              <li>
+                <button
+                  type="button"
+                  class="viewer-open"
+                  data-viewer-open
+                  data-src={file.href}
+                  data-kind={file.video ? 'video' : 'image'}
+                  aria-label={file.video ? `Lire la vidéo, ${event.name}` : `Agrandir la photo, ${event.name}`}
+                >
+                  <img
+                    src={file.thumb ?? (file.video ? file.poster : file.href) ?? undefined}
+                    data-src={file.video ? (file.poster ?? undefined) : file.href}
+                    alt=""
+                    width="4"
+                    height="3"
+                    decoding="async"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ul>

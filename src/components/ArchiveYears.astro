@@ -1,0 +1,19 @@
+---
+import { archiveYears } from '../data/archives';
+
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="archive-years" aria-label="Archives par année">
+  {
+    archiveYears.map((year) => (
+      <a href={`/archives/${year}/`} aria-current={current === year ? 'page' : undefined}>
+        {year}
+      </a>
+    ))
+  }
+</nav>
