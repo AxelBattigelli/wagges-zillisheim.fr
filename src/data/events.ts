@@ -17,12 +17,30 @@ export const events: Meetup[] = [
     date: carnaval.date,
     departure: carnaval.departure,
     href: '/carnaval/',
-    vedette: 'zillisheim.webp',
+    vedette: 'media/vedettes/2027/zillisheim.webp',
+  },
+  {
+    name: 'Carnaval de Lörrach',
+    date: '2027-02-07',
+    departure: '14:31',
+    vedette: 'media/vedettes/2027/lörrach.webp',
+  },
+  {
+    name: 'Carnaval de Mulhouse',
+    date: '2027-02-14',
+    departure: '14:31',
+    vedette: 'media/vedettes/2027/mulhouse.webp',
+  },
+  {
+    name: 'Carnaval de Rouffach',
+    date: '2027-02-28',
+    departure: '14:30',
+    vedette: 'media/vedettes/2027/rouffach.webp',
   },
   {
     name: 'Carnaval de Pfastatt',
     date: '2027-03-14',
     departure: '14:31',
-    vedette: 'pfastatt.webp',
+    vedette: 'media/vedettes/2027/pfastatt.webp',
   },
 ];
