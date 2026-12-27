@@ -1,5 +1,5 @@
 export const productTypes = {
-  plaquette: 'Plaquette',
+  broche: 'Broche',
   pins: 'Pins',
 } as const;
 
@@ -19,9 +19,9 @@ export type Product = {
 
 export const products: Product[] = [
   {
-    type: 'plaquette',
+    type: 'broche',
     year: 2027,
-    image: 'media/store/2027/plaquette.jpg',
+    image: 'media/store/2027/broche.jpg',
     stock: 50,
     price: 10,
   },
@@ -33,23 +33,23 @@ export const products: Product[] = [
     price: 5,
   },
   {
-    type: 'plaquette',
+    type: 'broche',
     year: 2026,
-    image: 'media/store/2026/plaquette.jpg',
+    image: 'media/store/2026/broche.jpg',
     stock: 5,
     price: 10,
   },
   {
-    type: 'plaquette',
+    type: 'broche',
     year: 2025,
-    image: 'media/store/2025/plaquette.jpg',
+    image: 'media/store/2025/broche.webp',
     stock: 10,
     price: 10,
   },
   {
-    type: 'plaquette',
+    type: 'broche',
     year: 2024,
-    image: 'media/store/2024/plaquette.jpg',
+    image: 'media/store/2024/broche.jpg',
     stock: 0,
     price: 10,
   },

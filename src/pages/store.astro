@@ -11,7 +11,7 @@ const priceFormat = new Intl.NumberFormat('fr-FR', {
 });
 
 const soldOut: Record<ProductType, string> = {
-  plaquette: 'Épuisée',
+  broche: 'Épuisée',
   pins: 'Épuisé',
 };
 
@@ -47,9 +47,9 @@ const items = await Promise.all(
 );
 ---
 
-<Base title="Boutique" description="Plaquettes et pins des Wagges de Zillisheim.">
+<Base title="Boutique" description="Broches et pins des Wagges de Zillisheim.">
   <h1 class="page-title">Boutique</h1>
-  <p class="lede">Plaquettes et pins des éditions du carnaval.</p>
+  <p class="lede">Broches et pins des éditions du carnaval.</p>
   <div class="prose">
     <p>
       Pour passer commande, contactez <a href="mailto:contact@wagges-zillisheim.fr">contact@wagges-zillisheim.fr</a> en précisant les produits et la quantité souhaitée.
