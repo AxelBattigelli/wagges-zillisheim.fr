@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+
+function displayPath(pathname: string) {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
+const path = displayPath(Astro.url.pathname);
+---
+
+<Base title="Confetti égaré" description="Cette page s’est perdue dans le cortège des Wagges de Zillisheim." robots="noindex">
+  <p class="page-title">Erreur 404</p>
+  <h1 class="page-title">Cette page a raté le départ</h1>
+  <div class="prose not-found">
+    <p class="lede">Êtes-vous à la recherche d’un confetti égaré&nbsp;?</p>
+    <p>
+      On a fouillé tout le cortège, les chars, les masques et même le fond du sac d’un Waggis.
+      L’adresse <code class="not-found__path">{path}</code> n’était nulle part.
+    </p>
+    <p>Peut-être qu’elle a suivi la mauvaise Gugga. Ça arrive, surtout après la troisième...</p>
+  </div>
+  <p class="home-more">
+    <a class="button" href="/">Rejoindre le cortège</a>
+  </p>
+</Base>

@@ -9,9 +9,10 @@ import { archiveYears } from '../data/archives';
 interface Props {
   title: string;
   description?: string;
+  robots?: string;
 }
 
-const { title, description = site.tagline } = Astro.props;
+const { title, description = site.tagline, robots } = Astro.props;
 const pageTitle = title === site.name ? title : `${title} · ${site.name}`;
 const path = Astro.url.pathname;
 const socials = site.socials.filter((item) => item.href);
@@ -63,6 +64,7 @@ const labels = (
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
     <title>{pageTitle}</title>
     <link rel="icon" href="/logo.webp" type="image/webp" />
   </head>
