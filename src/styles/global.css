@@ -768,16 +768,22 @@ body.viewer-open {
   border: 1px solid var(--line);
 }
 
-.store-list img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
+.store-list .viewer-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  color: inherit;
   background: var(--paper);
 }
 
-.store-list .viewer-open {
-  color: inherit;
+.store-list img {
+  width: 100%;
+  height: auto;
+  max-width: none;
+  flex: none;
+  background: var(--paper);
 }
 
 .store-list__body {
