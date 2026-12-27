@@ -232,7 +232,47 @@ try {
 
   const zillisheim: [number, number] = [47.6954, 7.2958];
   const points = followStreets(carnaval.route, streets as [number, number][][]);
-  const map = L.map('parcours-map', { scrollWheelZoom: false }).setView(zillisheim, 16);
+  const cooperativeGestures = L.Browser.mobile || window.matchMedia('(pointer: coarse)').matches;
+  const map = L.map('parcours-map', {
+    scrollWheelZoom: false,
+    dragging: !cooperativeGestures,
+  }).setView(zillisheim, 16);
+
+  if (cooperativeGestures) {
+    const hint = document.createElement('div');
+    hint.className = 'parcours-map-hint';
+    hint.hidden = true;
+    hint.textContent = 'Utilisez deux doigts pour déplacer la carte';
+    map.getContainer().appendChild(hint);
+
+    let hideHint = 0;
+    const container = map.getContainer();
+    container.addEventListener(
+      'touchmove',
+      (event) => {
+        if (event.touches.length !== 1) {
+          hint.hidden = true;
+          return;
+        }
+        hint.hidden = false;
+        window.clearTimeout(hideHint);
+        hideHint = window.setTimeout(() => {
+          hint.hidden = true;
+        }, 1400);
+      },
+      { passive: true },
+    );
+    container.addEventListener(
+      'touchend',
+      () => {
+        window.clearTimeout(hideHint);
+        hideHint = window.setTimeout(() => {
+          hint.hidden = true;
+        }, 400);
+      },
+      { passive: true },
+    );
+  }
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,

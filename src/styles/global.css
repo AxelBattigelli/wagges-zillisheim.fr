@@ -947,12 +947,33 @@ a.group-order__name:hover {
 }
 
 .parcours-map {
+  position: relative;
   width: min(100%, 52rem);
   margin-inline: auto;
   height: 28rem;
   background: var(--paper-raised);
   border: 1px solid var(--line);
   z-index: 0;
+}
+
+.parcours-map-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(28 20 18 / 0.5);
+  color: #fffaf4;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.parcours-map-hint[hidden] {
+  display: none;
 }
 
 .parcours-map .leaflet-control-attribution {
