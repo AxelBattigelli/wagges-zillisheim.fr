@@ -30,6 +30,7 @@ export const events: Meetup[] = [
     date: '2027-02-14',
     departure: '14:31',
     vedette: 'media/vedettes/2027/mulhouse.webp',
+    href: 'https://carnaval-mulhouse.com/festivites/carnaval-le-programme',
   },
   {
     name: 'Carnaval de Rouffach',
