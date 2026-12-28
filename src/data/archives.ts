@@ -76,3 +76,5 @@ export const archives: ArchiveEvent[] = [
 export const archiveYears = [...new Set(archives.map((event) => archiveYear(event.date)))].sort(
   (a, b) => Number(b) - Number(a),
 );
+
+export const latestArchiveYear = archiveYears[0] ?? String(new Date().getFullYear());

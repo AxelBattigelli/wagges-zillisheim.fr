@@ -53,7 +53,7 @@ export default defineConfig({
   integrations: [
     localTrailingSlash(),
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !page.includes('/404') && !page.endsWith('/archives/'),
     }),
   ],
   vite: {

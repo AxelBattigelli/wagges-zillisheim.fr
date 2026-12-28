@@ -3,6 +3,7 @@ import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import Base from '../layouts/Base.astro';
+import { latestArchiveYear } from '../data/archives';
 import { events } from '../data/events';
 import { site } from '../data/site';
 import { sponsors } from '../data/sponsors';
@@ -134,7 +135,7 @@ const sponsorLogos = await Promise.all(
     )
   }
   <p class="home-more">
-    <a class="button" href="/archives/">Voir les archives des années précédentes</a>
+    <a class="button" href={`/archives/${latestArchiveYear}/`}>Voir les archives des années précédentes</a>
   </p>
 
   <section class="home-section" aria-labelledby="sponsors">

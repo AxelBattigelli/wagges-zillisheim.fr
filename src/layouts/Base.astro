@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import '../styles/global.css';
 import { site } from '../data/site';
-import { archiveYears } from '../data/archives';
+import { archiveYears, latestArchiveYear } from '../data/archives';
 
 interface Props {
   title: string;
@@ -17,7 +17,8 @@ const pageTitle = title === site.name ? title : `${title} · ${site.name}`;
 const path = Astro.url.pathname;
 const socials = site.socials.filter((item) => item.href);
 const year = new Date().getFullYear();
-const archivesOpen = path === '/archives/' || path.startsWith('/archives/');
+const archivesOpen = path.startsWith('/archives/');
+const archivesHref = `/archives/${latestArchiveYear}/`;
 
 const labelAlts: Record<string, string> = {
   '1-zillisheim.webp': 'Commune de Zillisheim',
@@ -84,7 +85,7 @@ const labels = (
             site.nav.map((item) =>
               item.href === '/archives/' ? (
                 <div class:list={['nav-item', 'nav-item--sub', { 'is-current': archivesOpen }]}>
-                  <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                  <a href={archivesHref} aria-current={archivesOpen ? 'page' : undefined}>
                     {item.label}
                   </a>
                   <button
@@ -221,17 +222,33 @@ const labels = (
 
         for (const item of subItems) {
           const button = item.querySelector('.nav-sub-toggle');
-          button?.addEventListener('click', (event) => {
-            event.preventDefault();
-            event.stopPropagation();
+          const parentLink = item.querySelector(':scope > a');
+          const toggleSub = () => {
             const open = !item.classList.contains('is-sub-open');
             closeSubs(item);
             setSubOpen(item, open);
+          };
+
+          button?.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            toggleSub();
+          });
+
+          parentLink?.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if ('button' in event && event.button !== 0) return;
+            event.preventDefault();
+            toggleSub();
           });
         }
 
         nav.addEventListener('click', (event) => {
-          if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+          if (!(event.target instanceof Element)) return;
+          const link = event.target.closest('a');
+          if (!link) return;
+          if (link.parentElement?.classList.contains('nav-item--sub')) return;
+          setOpen(false);
         });
 
         document.addEventListener('keydown', (event) => {
