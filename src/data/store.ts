@@ -43,7 +43,7 @@ export const products: Product[] = [
     type: 'broche',
     year: 2025,
     image: 'media/store/2025/broche.webp',
-    stock: 10,
+    stock: 5,
     price: 10,
   },
   {
@@ -64,14 +64,14 @@ export const products: Product[] = [
     type: 'pins',
     year: 2020,
     image: 'media/store/2020/pins.jpg',
-    stock: 0,
+    stock: 5,
     price: 5,
   },
   {
     type: 'pins',
     year: 2019,
     image: 'media/store/2019/pins.jpg',
-    stock: 0,
+    stock: 5,
     price: 5,
   },
   {
