@@ -57,7 +57,7 @@ export const products: Product[] = [
     type: 'pins',
     year: 2023,
     image: 'media/store/2023/pins.jpg',
-    stock: 0,
+    stock: 5,
     price: 5,
   },
   {
@@ -71,7 +71,7 @@ export const products: Product[] = [
     type: 'pins',
     year: 2019,
     image: 'media/store/2019/pins.jpg',
-    stock: 5,
+    stock: 0,
     price: 5,
   },
   {
